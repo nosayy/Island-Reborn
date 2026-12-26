@@ -1,6 +1,6 @@
-import {freshHarbor,normalizeHarbor,harborInfo,harborAction} from './harbor.js?v=0.0.13.1';
-import {freshHotel,normalizeHotel,hotelInfo,hotelAction,stepHotel} from './hotel.js?v=0.0.13.1';
-import {freshResort,normalizeResort,saleInfo,serveGuest,farmInfo,farmAction,staffInfo,hireStaff,stepResort} from './resort.js?v=0.0.13.1';
+import {freshHarbor,normalizeHarbor,harborInfo,harborAction} from './harbor.js?v=0.0.14.0';
+import {freshHotel,normalizeHotel,hotelInfo,hotelAction,stepHotel} from './hotel.js?v=0.0.14.0';
+import {freshResort,normalizeResort,saleInfo,serveGuest,farmInfo,farmAction,staffInfo,hireStaff,stepResort} from './resort.js?v=0.0.14.0';
 export const RESOURCES={coconut:'Kokos',lime:'Limeta',wood:'Drevo',juice:'Tropický nápoj',mango:'Mango',salad:'Ovocný šalát',smoothie:'Mangové smoothie',fish:'Ryba',smokedFish:'Údená ryba'};
 export const NODES=[
  {id:'palm-west',kind:'harvest',item:'coconut',x:200,y:185,label:'Kokosová palma'},

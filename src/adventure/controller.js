@@ -1,15 +1,15 @@
-import {joystickVector} from './third-person.js?v=0.0.13.1';
-import {obstacles,walkStep,planPath,safeSpawn} from './navigation.js?v=0.0.13.1';
-import {actionFor} from './actors.js?v=0.0.13.1';
-import {inventoryGain} from './work-effects.js?v=0.0.13.1';
-import {nextSite,atSite} from '../core/renovation-sites.js?v=0.0.13.1';
-import {balance} from '../core/progress.js?v=0.0.13.1';
-import {nextCargo,cargoSummary,CARGO} from '../core/harbor.js?v=0.0.13.1';
-import {START,nodesFor,isLand,nearby,actionInfo,contractStars,nextContract,capacity,RESOURCES} from '../core/economy.js?v=0.0.13.1';
-import {groveAccess,hotelAccess,harborAccess} from '../core/progress.js?v=0.0.13.1';
-import {roomStats,HOTEL_PRODUCTS} from '../core/hotel.js?v=0.0.13.1';
-import {nextGuest} from '../core/resort.js?v=0.0.13.1';
-import {createRenderMode} from './render-mode.js?v=0.0.13.1';
+import {joystickVector} from './third-person.js?v=0.0.14.0';
+import {obstacles,walkStep,planPath,safeSpawn} from './navigation.js?v=0.0.14.0';
+import {actionFor} from './actors.js?v=0.0.14.0';
+import {inventoryGain} from './work-effects.js?v=0.0.14.0';
+import {nextSite,atSite} from '../core/renovation-sites.js?v=0.0.14.0';
+import {balance} from '../core/progress.js?v=0.0.14.0';
+import {nextCargo,cargoSummary,CARGO} from '../core/harbor.js?v=0.0.14.0';
+import {START,nodesFor,isLand,nearby,actionInfo,contractStars,nextContract,capacity,RESOURCES} from '../core/economy.js?v=0.0.14.0';
+import {groveAccess,hotelAccess,harborAccess} from '../core/progress.js?v=0.0.14.0';
+import {roomStats,HOTEL_PRODUCTS} from '../core/hotel.js?v=0.0.14.0';
+import {nextGuest} from '../core/resort.js?v=0.0.14.0';
+import {createRenderMode} from './render-mode.js?v=0.0.14.0';
 export function createAdventure({progress,onChange,onRenovate=()=>{},onTravel=()=>{}}){
  const $=id=>document.getElementById(id),canvas=$('adventure-map'),scene=createRenderMode(canvas,$('adventure-render-status'));
  let area='bay',position={...START},target=null,active=false,frame=0,last=0,keys=new Set(),pointerKeys=new Map(),lastUI=0,simTime=0,fpsFrames=0,fpsStart=0,lastAction=null,path=[],drag=null,joy={x:0,y:0},joystickId=null;

@@ -1,10 +1,10 @@
-import {PROJECTS} from './core/projects.js?v=0.0.13.1';
-import {LocalRepository,ProgressService,balance} from './core/progress.js?v=0.0.13.1';
-import {CHARACTERS,QUESTS,DELIVERIES,currentQuest,questInfo,deliveryInfo} from './core/story.js?v=0.0.13.1';
-import {RESOURCES} from './core/economy.js?v=0.0.13.1';
-import {createAdventure} from './adventure/controller.js?v=0.0.13.1';
-import {registerOffline} from './core/offline.js?v=0.0.13.1';
-import {createIsland} from './world/island.js?v=0.0.13.1';
+import {PROJECTS} from './core/projects.js?v=0.0.14.0';
+import {LocalRepository,ProgressService,balance} from './core/progress.js?v=0.0.14.0';
+import {CHARACTERS,QUESTS,DELIVERIES,currentQuest,questInfo,deliveryInfo} from './core/story.js?v=0.0.14.0';
+import {RESOURCES} from './core/economy.js?v=0.0.14.0';
+import {createAdventure} from './adventure/controller.js?v=0.0.14.0';
+import {registerOffline} from './core/offline.js?v=0.0.14.0';
+import {createIsland} from './world/island.js?v=0.0.14.0';
 const $=id=>document.getElementById(id);
 let storage;try{storage=localStorage}catch{storage={getItem(){throw Error()},setItem(){throw Error()}}}
 const progress=new ProgressService(new LocalRepository(storage));
@@ -65,7 +65,10 @@ $('adventure-btn').onclick=()=>{$('home').hidden=true;$('adventure').hidden=fals
 $('adventure-back').onclick=home;
 function settings(){
  closePanel();
- openModal('Nastavenia','Progres sa ukladá lokálne. Zvuk a online režim pribudnú neskôr.',[button(progress.state.settings.reducedMotion?'Zapnúť animácie':'Obmedziť animácie',()=>{progress.dispatch({type:'settings',reducedMotion:!progress.state.settings.reducedMotion});closeModal();updateHome();})]);
+ const q=progress.state.settings.quality,opts=[['eco','Úsporná · bez tieňov'],['balanced','Vyvážená · odporúčaná'],['high','Vysoká · ostrejšie tiene']];
+ const controls=opts.map(([key,label])=>{const b=button((q===key?'✓ ':'')+label,()=>{progress.dispatch({type:'settings',quality:key});updateHome();settings();},q===key?'primary':'secondary');b.setAttribute('aria-pressed',String(q===key));return b;});
+ controls.push(button(progress.state.settings.reducedMotion?'Zapnúť animácie':'Obmedziť animácie',()=>{progress.dispatch({type:'settings',reducedMotion:!progress.state.settings.reducedMotion});updateHome();settings();}));
+ openModal('Nastavenia','Kvalita 3D grafiky · zmena sa uplatní okamžite.',controls);
 }
 $('settings-btn').onclick=settings;$('game-settings').onclick=settings;
 const full=$('fullscreen-toggle');full.hidden=!document.fullscreenEnabled||!document.documentElement.requestFullscreen;

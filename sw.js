@@ -1,5 +1,5 @@
 // Versioned game assets avoid mixing a newer HTML release with an older worker.
-const VERSION='0.0.13.1';
+const VERSION='0.0.14.0';
 const CACHE='island-reborn-shell-'+VERSION;
 const FILES=[
  './','./index.html',
@@ -7,7 +7,7 @@ const FILES=[
  'src/ui/styles.css','src/main.js','src/core/renovation-sites.js','src/core/projects.js','src/core/progress.js',
  'src/core/economy.js','src/core/resort.js','src/core/hotel.js','src/core/harbor.js','src/core/story.js','src/core/offline.js',
  'src/adventure/controller.js','src/adventure/scene.js','src/adventure/render-mode.js','src/adventure/scene3d.js','src/adventure/projection.js',
- 'src/adventure/world-art.js','src/adventure/actors.js','src/adventure/character-rig.js','src/adventure/third-person.js','src/adventure/navigation.js',
+ 'src/adventure/environment.js','src/adventure/world-art.js','src/adventure/actors.js','src/adventure/character-rig.js','src/adventure/third-person.js','src/adventure/navigation.js',
  'src/adventure/work-effects.js','src/adventure/surfaces.js','src/world/island.js'
  ].map(path=>'./'+path+'?v='+VERSION),
  './vendor/three-r180/three.module.js','./vendor/three-r180/three.core.js'

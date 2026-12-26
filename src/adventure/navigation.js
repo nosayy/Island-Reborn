@@ -1,4 +1,4 @@
-import {nodesFor,isLand,REACH} from '../core/economy.js?v=0.0.13.1';
+import {nodesFor,isLand,REACH} from '../core/economy.js?v=0.0.14.0';
 const RADIUS=5,GRID=18;
 export function obstacles(area,progress){
  const list=nodesFor(area).map(n=>({x:n.x,y:n.y,rx:n.kind==='harvest'?n.item==='wood'?17:12:n.kind==='farm'?29:n.kind==='fish'?18:28,ry:n.kind==='farm'?22:n.kind==='harvest'?13:23}));

@@ -27,7 +27,13 @@ try{
  await page.locator('#inventory-open').click();assert.equal(await page.locator('#game-panel').evaluate(e=>e.open),true);assert.equal(await page.locator('#game-panel-title').textContent(),'Batoh');
  await page.locator('#panel-close').click();assert.equal(await page.locator('#game-panel').evaluate(e=>e.open),false);
  await page.locator('#resort-open').click();assert.equal(await page.locator('#game-panel-title').textContent(),'Rezort');await page.locator('#panel-close').click();
- await page.locator('#pause-open').click();assert.equal(await page.locator('#game-panel-title').textContent(),'Pauza');await page.locator('#resume-btn').click();
+ await page.locator('#pause-open').click();assert.equal(await page.locator('#game-panel-title').textContent(),'Pauza');
+ await page.locator('#game-settings').click();
+ for(const [quality,name] of [['eco','Úsporná · bez tieňov'],['high','Vysoká · ostrejšie tiene'],['balanced','Vyvážená · odporúčaná']]){
+  await page.getByRole('button',{name,exact:true}).click();
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('island-reborn:progress:v1')).settings.quality),quality);
+ }
+ await page.locator('#modal-close').click();await wait3D();
  await page.setViewportSize({width:932,height:430});await page.locator('#rotate-notice').waitFor({state:'visible'});
  const clock=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('island-reborn:progress:v1')||'null')?.economy?.resort?.clock||0);
  const frozen=await clock();await page.waitForTimeout(1400);assert.equal(await clock(),frozen);
@@ -76,5 +82,5 @@ try{
  await page.waitForFunction(()=>document.querySelector('#adventure-render-status').textContent.includes('nedostupné'),undefined,{timeout:10000});
  assert.equal(await page.locator('.adventure-webgl').count(),0);
  assert.deepEqual(errors.filter(e=>!/WEBGL_lose_context|context lost|favicon|Failed to load resource/.test(e)),[]);
- console.log('PASS real Chromium: fullscreen portrait, landscape pause, menus, all 4 scenes, perspective joystick/orbit, map touch harvest, on-site renovation, mode switch, context-loss fallback');
+ console.log('PASS real Chromium: fullscreen portrait, landscape pause, graphics profiles, menus, all 4 scenes, perspective joystick/orbit, map touch harvest, on-site renovation, mode switch, context-loss fallback');
 }finally{await browser.close();}

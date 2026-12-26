@@ -1,5 +1,5 @@
-import {nodesFor} from '../core/economy.js?v=0.0.13.1';
-import {worldPoint} from './projection.js?v=0.0.13.1';
+import {nodesFor} from '../core/economy.js?v=0.0.14.0';
+import {worldPoint} from './projection.js?v=0.0.14.0';
 // Original procedural models. Static scenery is batched by shape/material by the renderer.
 export const PALETTES={
  bay:{sand:'#f7dca3',grass:'#78b76a',roof:'#de8252',path:'#d5b77f'},
@@ -14,22 +14,22 @@ export function buildWorld(area,progress,add){
  const box=(color,x,y,z,w,h,d,ry=0)=>m('box',color,x,y,z,w,h,d,0,ry);
  const oval=(color,x,y,z,w,h,d)=>m('sphere',color,x,y,z,w,h,d);
  const disc=(color,x,y,z,w,h,d)=>m('disc',color,x,y,z,w,h,d);
- const stone=(x,z,s)=>{oval('#9a997e',x,s*.3,z,s,.55*s,s*.75);oval('#b5ad90',x-.09,s*.43,z+.04,s*.65,s*.29,s*.6);};
+ const stone=(x,z,s)=>{m('rock','#a09e83',x,s*.25,z,s,.68*s,s*.85,0,x*.7,0);};
  function shadow(x,z,w,d){disc('#628e5b',x,.039,z,w,.012,d);}
  function palm(x,z,s=1){
   shadow(x+.18,z+.14,.7*s,.43*s);
   const height=1.8*s;
-  for(let i=0;i<5;i++){const t=i/5;m('trunk',i%2?'#95693e':'#b1814c',x+.19*t*t*s,.18*s+height*t,z,.18*s,.42*s,.18*s,0,0,-.08*t);}
+  for(let i=0;i<8;i++){const t=i/8;m('trunk',i%2?'#a48151':'#b6935c',x+.23*t*t*s,.12*s+height*t,z,(.23-.05*t)*s,.26*s,(.23-.05*t)*s,0,0,-.10*t);if(i%2===0)m('trunk','#8d6a43',x+.23*t*t*s,.23*s+height*t,z,.21*s,.022*s,.21*s,0,0,-.10*t);}
   for(let j=0;j<7;j++){
    const a=j*Math.PI*2/7,dx=Math.cos(a),dz=Math.sin(a);
-   m('leaf',j%3===0?'#84c35e':j%2?'#297e50':'#45a45f',x+.19*s+dx*.47*s,height+.1*s,z+dz*.47*s,1.22*s,.49*s,.54*s,0,-a,0);
-   if(j%2===0)m('leaf','#419952',x+.19*s+dx*.27*s,height+.22*s,z+dz*.27*s,.72*s,.45*s,.37*s,0,-a+.25,.25);
+   m('frond',j%3===0?'#8fbd50':j%2?'#367a43':'#55964a',x+.23*s+dx*.52*s,height+.1*s,z+dz*.52*s,1.45*s,.68*s,.72*s,0,-a,0);
+   if(j%2===0)m('frond','#70a84a',x+.23*s+dx*.31*s,height+.24*s,z+dz*.31*s,.92*s,.62*s,.52*s,0,-a+.25,.25);
   }
   for(let j=0;j<3;j++)oval('#9b6b37',x+.19*s+Math.cos(j*2.1)*.14*s,height-.12*s,z+Math.sin(j*2.1)*.14*s,.18*s,.23*s,.18*s);
  }
  function tree(x,z,fruit){
   shadow(x,z,.65,.5);m('trunk','#98734d',x,.65,z,.24,1.3,.24);
-  for(let i=0;i<5;i++){const a=i*2.4;oval(i%2?'#4a9654':'#63af59',x+Math.cos(a)*.32,1.3+(i%3)*.17,z+Math.sin(a)*.34,.9,.95,.9);}
+  for(let i=0;i<9;i++){const a=i*2.4;const size=.57+(i%3)*.13;m('rock',i%3===0?'#78ad4b':i%2?'#387d41':'#559849',x+Math.cos(a)*.33,1.23+(i%4)*.20,z+Math.sin(a)*.36,size,size*.94,size,0,a,.13);}
   for(let i=0;i<6;i++)oval(fruit,x+Math.cos(i)*.53,1.18+(i%2)*.35,z+Math.sin(i)*.46,.16,.23,.16);
  }
  function roof(x,z,w,d,color,height=.9){
@@ -63,13 +63,26 @@ export function buildWorld(area,progress,add){
   box('#d7ba87',x,.58,z-d*.505,w*.9,.05,.05);
   for(const a of [-1,1])box('#936f4d',x+a*w*.5,.70,z,.035,.68,.09);
  }
- function booth(x,z,color){
+ function booth(x,z,color,kind='sell'){
   shadow(x,z,1.35,1.1);box('#bb9462',x,.15,z,1.35,.24,1.1);
   for(const a of [-1,1])for(const b of [-1,1])box('#a97b51',x+a*.54,.76,z+b*.42,.09,1.27,.09);
   box('#e6c48f',x,.5,z+.33,1.25,.58,.35);
   box('#95643f',x,.84,z+.34,1.37,.1,.43);
-  for(let j=0;j<6;j++)box(j%2?'#fff3d3':color,x-.64+j*.255,1.47,z,.26,.15,1.24);
-  for(let j=0;j<3;j++){box('#99714b',x-.35+j*.34,.97,z+.35,.2,.17,.19);oval(j%2?'#f4cb69':'#85b866',x-.35+j*.34,1.08,z+.35,.12,.13,.12);}
+  for(let j=0;j<6;j++){const c=j%2?'#fff3d3':color;box(c,x-.64+j*.255,1.47,z,.26,.10,1.24);m('box',c,x-.64+j*.255,1.38,z+.64,.26,.19,.075,-.12,0,0);}
+  for(const a of [-1,1])box('#775939',x+a*.65,.22,z,.07,.07,1.12);
+  for(let j=0;j<5;j++)box('#b8915d',x-.5+j*.25,.41,z+.525,.025,.42,.025);
+  box('#f4e3bf',x,1.28,z+.50,.68,.19,.08);
+  box(color,x,1.28,z+.55,.60,.13,.025);
+  for(let i=0;i<4;i++)box('#fff1cd',x-.21+i*.14,1.28,z+.568,.09,.024,.016);
+
+  if(kind==='craft'||kind==='recipe'){
+   for(let j=0;j<3;j++){const a=x-.37+j*.34;box('#6f8d86',a,.93,z+.35,.18,.10,.20);m('trunk',j===1?'#e4b85c':'#a0d4c7',a,1.08,z+.35,.14,.24,.14);box('#e9e3cb',a,1.22,z+.35,.16,.045,.16);}
+   box('#a2b9ae',x-.25,1.0,z-.30,.25,.29,.26);box('#6d8d91',x-.25,1.18,z-.30,.29,.06,.29);
+  }else if(kind==='cargo'||kind==='upgrade'||kind==='staff'){
+   for(let j=0;j<2;j++){box('#a77b46',x-.34+j*.34,.98,z+.35,.28,.24,.26);box('#d7ba87',x-.34+j*.34,1.11,z+.35,.30,.05,.27);}
+   m('trunk','#8ca5a6',x+.40,1.0,z+.31,.09,.30,.09,0,0,.4);
+  }else for(let j=0;j<3;j++){box('#99714b',x-.35+j*.34,.97,z+.35,.25,.13,.23);for(let k=0;k<3;k++)oval(j%2?'#eabe52':'#91b44d',x-.43+j*.34+k*.08,1.075,z+.35,.095,.105,.10);}
+
   box('#d8b484',x,.63,z-.43,1.17,.08,.28);
   box('#b29165',x-.54,.55,z-.15,.08,.06,.65);
   box('#b29165',x+.54,.55,z-.15,.08,.06,.65);
@@ -93,25 +106,20 @@ export function buildWorld(area,progress,add){
   box(color,x,.21,z,.38,.07,.65);m('box',color,x,.35,z-.26,.38,.075,.32,-.58,0,0);
  }
  function crate(x,z,s=.26){box('#b78348',x,s*.5,z,s,s,s);for(const a of [-1,1])box('#875e3b',x+a*s*.36,s*.5,z+s*.51,s*.10,s*.88,.028);}
- // Sea floor, shallow reef, sandy raised island and inset grass surface.
- box('#198dad',0,-.72,0,80,.2,80);
- disc('#26b9be',0,-.46,0,18.55,.18,12.65);
- disc('#7ce2d2',0,-.34,0,17.9,.12,11.9);
- disc(area==='bay'&&r.beach===1?'#efbda1':p.sand,0,-.19,0,17.25,.38,11.25);
- disc(p.grass,0,.001,-.32,14.4,.035,8.75);
+ // Coastal mesh and ocean are emitted by the environment renderer.
  // Remote silhouettes provide horizon depth, outside the playable ellipse.
  for(const [x,z,w,d] of [[-18,-20,8,4.2],[15,-24,11,5.4],[24,4,7,3.8],[-22,16,9,5]]){
   disc('#b8c5a0',x,-.34,z,w,.16,d);disc('#81ac80',x,-.20,z,w*.85,.19,d*.75);
   oval('#7da888',x,.26,z,w*.73,1.35,d*.72);oval('#89b38b',x+w*.15,.38,z-.3,w*.43,1.75,d*.52);
  }
 
- for(let i=0;i<64;i++){
+ for(let i=0;i<106;i++){
   const a=random()*Math.PI*2,d=Math.sqrt(random()),x=Math.cos(a)*7*d,z=Math.sin(a)*4.1*d-.32;
   // Do not block interaction sites; grass and flowers are ground-level decorations.
   if(nodesFor(area).some(n=>{const v=worldPoint(n);return Math.hypot(v.x-x,v.z-z)<.85;}))continue;
-  const s=.07+random()*.12;oval(i%4===0?'#e7d28d':'#58964f',x,.07,z,s*2,.15,s*2);
+  const s=.07+random()*.12;if(i%4===0)stone(x,z,s*1.3);else if(i%3===0)oval('#6a9850',x,.06,z,s*2,.12,s*2);
   if(i%5===0)oval(i%2?'#f3a5a2':'#f9d977',x,.17,z,.18,.12,.17);
-  if(i%2===0)for(let k=0;k<3;k++)m('leaf',k%2?'#559d52':'#76b75a',x+(k-1)*.07,.08,z,.28,.45,.055,0,k*2,.75+k*.25);
+  if(i%2===0)for(let k=0;k<3;k++)m('leaf',k%2?'#498b48':'#82ae55',x+(k-1)*.07,.08,z,.26,.55,.09,0,k*2,.9+k*.25);
  }
  for(const [x,z,s] of [[-6.1,-.8,.85],[5.9,-1.7,.9],[-3.4,-3.9,.8],[2.7,-4,.72],[-5.7,2.1,.64],[5.35,2.9,.65]])palm(x,z,s);
  for(let j=0;j<15;j++){const a=j*Math.PI*2/15;stone(Math.cos(a)*7.5,Math.sin(a)*4.9,.16+random()*.2);}
@@ -138,7 +146,10 @@ export function buildWorld(area,progress,add){
  }else if(area==='grove'){
   if(Object.hasOwn(r,'grove-path')){path([390,370],[450,280],.56);path([450,280],[410,105],.48);}else{for(let i=0;i<7;i++)stone(-.2+Math.sin(i)*.3,2.6-i*.65,.24);}path([200,185],[260,315]);path([260,315],[570,355]);
   disc('#67cbd0',3,-.001,-3.75,2.2,.09,1.15);
-  for(let j=0;j<4;j++)stone(3.4+j*.27,-4.2,.45+j*.06);
+  for(let j=0;j<5;j++)m('rock',j%2?'#7d8c74':'#9b9d82',2.45+j*.36,.33+(j%3)*.20,-4.45, .8,.82+(j%3)*.25,.72,0,j*.63,0);
+  m('box','#bcebe0',3.2,.52,-4.16,.33,1.02,.08,0,0,.04);
+  for(let i=0;i<5;i++)oval('#e2f5dd',2.9+i*.12,.07,-3.93,.17,.035,.18);
+
   if(Object.hasOwn(r,'grove-lodge'))hut(-1.7,-2.4,1.65,1.2,r['grove-lodge']?'#ece2c6':'#bb9652');
  }else if(area==='lagoon'){
   path([230,340],[405,220]);path([405,220],[570,340]);path([405,220],[390,370]);
@@ -172,7 +183,7 @@ export function buildWorld(area,progress,add){
    hut(x,z,1.5,1.16,n.kind==='reception'?'#62b6b3':p.roof);
   }else{
    const colors={craft:'#42a9a0',sell:Object.hasOwn(r,'cafe')?(r.cafe?'#e9ad53':'#45bfaf'):'#e28b54',recipe:r['grove-kitchen']?'#5eadd1':'#e4a451',staff:'#ab8fb6',cargo:'#698f9e',upgrade:'#83a3ae'};
-   booth(x,z,colors[n.kind]||p.roof);
+   booth(x,z,colors[n.kind]||p.roof,n.kind);
   }
  }
 }

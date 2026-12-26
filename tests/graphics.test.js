@@ -19,7 +19,7 @@ test('orthographic coordinates round-trip and all 27 station markers target thei
  assert.deepEqual(m,{x:400,y:265});
 });
 test('all four worlds contain deterministic finite models; only visual changes rebuild them',()=>{
- const p=freshProgress(),shapes=new Set(['box','disc','sphere','roof','leaf','trunk']);
+ const p=freshProgress(),shapes=new Set(['box','disc','sphere','roof','leaf','trunk','frond','rock']);
  for(const area of areas){
   const a=[],b=[];buildWorld(area,p,s=>a.push(s));buildWorld(area,p,s=>b.push(s));assert.deepEqual(a,b);assert.ok(a.length>140);
   for(const s of a){assert.ok(shapes.has(s.shape));for(const k of ['x','y','z','sx','sy','sz','rx','ry','rz'])assert.ok(Number.isFinite(s[k]),k);assert.ok(s.sx>0&&s.sy>0&&s.sz>0);}
