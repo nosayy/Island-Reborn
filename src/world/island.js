@@ -35,7 +35,7 @@ export async function createIsland(container,status){
    [[-4,-2,1.2],[-2,-3,1],[2,-3,1.1],[4,-1,1.15],[-5,1,.9],[3,2,.8]].forEach(v=>palm(...v));
    const dynamic=new T.Group();scene.add(dynamic);
    function clear(){while(dynamic.children.length){const node=dynamic.children[0];dynamic.remove(node);node.traverse(o=>{o.geometry?.dispose();o.material?.dispose()})}}
-   function render(){if(!container.clientWidth||!container.clientHeight)return;renderer.setSize(container.clientWidth,container.clientHeight,false);camera.aspect=container.clientWidth/container.clientHeight;camera.updateProjectionMatrix();renderer.render(scene,camera)}
+   function render(){if(!container.clientWidth||!container.clientHeight)return;renderer.setSize(container.clientWidth,container.clientHeight,false);camera.aspect=container.clientWidth/container.clientHeight;camera.fov=camera.aspect<.75?66:42;camera.lookAt(0,-1.7,0);camera.updateProjectionMatrix();renderer.render(scene,camera)}
    const resize=new ResizeObserver(render);resize.observe(container);
    const oldDispose=dispose;oldDispose();container.replaceChildren(renderer.domElement);
    draw=()=>{

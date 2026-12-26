@@ -1,10 +1,11 @@
-import {nextSite} from '../core/renovation-sites.js?v=0.0.11.0';
+import {mapFrame,screenToMap} from './projection.js?v=0.0.12.0';
+import {nextSite} from '../core/renovation-sites.js?v=0.0.12.0';
 // Original top-down canvas scene, independent of the Three.js overview.
-import {FARM_ITEMS} from '../core/resort.js?v=0.0.11.0';
-import {nodesFor,COOLDOWN} from '../core/economy.js?v=0.0.11.0';
+import {FARM_ITEMS} from '../core/resort.js?v=0.0.12.0';
+import {nodesFor,COOLDOWN} from '../core/economy.js?v=0.0.12.0';
 export function createScene(canvas){
- const ctx=canvas.getContext('2d');const W=800,H=530;let scaleX=1,scaleY=1;
- function resize(){const dpr=Math.min(devicePixelRatio||1,2),rect=canvas.getBoundingClientRect();const w=Math.max(1,Math.round(rect.width*dpr)),h=Math.max(1,Math.round(rect.height*dpr));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}scaleX=w/W;scaleY=h/H;}
+ const ctx=canvas.getContext('2d');const W=800,H=530;let frame={scale:1,x:0,y:0};
+ function resize(){const dpr=Math.min(devicePixelRatio||1,2),rect=canvas.getBoundingClientRect();const w=Math.max(1,Math.round(rect.width*dpr)),h=Math.max(1,Math.round(rect.height*dpr));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}frame=mapFrame(w,h);}
  function ellipse(x,y,rx,ry,color){ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill();}
  function rect(x,y,w,h,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();}
  function line(points,color,width=2){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();}
@@ -19,7 +20,7 @@ export function createScene(canvas){
   rect(x-9,y-22,18,19,6,color);ellipse(x,y-27,9,10,'#c98e6b');ellipse(x,y-32,10,5,'#674c39');
  }
  function draw(progress,position,target,active,now,fraction=0,area='bay'){
-  resize();ctx.setTransform(scaleX,0,0,scaleY,0,0);
+  resize();ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#168da2';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.setTransform(frame.scale,0,0,frame.scale,frame.x,frame.y);
   const sea=ctx.createLinearGradient(0,0,W,H);sea.addColorStop(0,'#1dbfc3');sea.addColorStop(1,'#167f9d');ctx.fillStyle=sea;ctx.fillRect(0,0,W,H);
   for(let i=0;i<12;i++){const x=(i*83+(progress.settings.reducedMotion?0:now/150))%W,y=(i*79)%H;line([[x,y],[x+16,y-3],[x+31,y]],'#d4fff344',3);}
   ellipse(400,266,377,249,'#73dfd0');ellipse(400,266,345,225,progress.renovations.beach===1?'#efba9c':'#f0d39a');ellipse(400,239,286,179,'#78b96a');ellipse(395,250,258,150,'#8dc77b');
@@ -102,5 +103,5 @@ export function createScene(canvas){
   if(target){ctx.strokeStyle='#fff9cf';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(target.x,target.y,12,6,0,0,Math.PI*2);ctx.stroke();}
   const {x,y}=position;ellipse(x,y+9,15,7,'#154b44aa');line([[x-6,y-5],[x-7,y+7]],'#28495c',7);line([[x+6,y-5],[x+7,y+7]],'#28495c',7);rect(x-12,y-28,24,25,8,'#ffb651');line([[x-11,y-22],[x-17,y-8]],'#d7a47b',5);line([[x+11,y-22],[x+17,y-8]],'#d7a47b',5);ellipse(x,y-35,12,12,'#d8a57e');ellipse(x,y-40,13,7,'#523d31');rect(x-14,y-45,28,5,2,'#f3d996');
  }
- return {draw,point(event){const r=canvas.getBoundingClientRect();return {x:(event.clientX-r.left)*W/r.width,y:(event.clientY-r.top)*H/r.height};}};
+ return {draw,point(event){const r=canvas.getBoundingClientRect();return screenToMap({x:event.clientX-r.left,y:event.clientY-r.top},mapFrame(r.width,r.height));}};
 }

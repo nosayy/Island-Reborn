@@ -42,3 +42,11 @@ test('procedural materials distinguish terrain and buildings',()=>{
  assert.equal(surfaceFor({shape:'trunk',sx:.1}),'wood');
  assert.equal(surfaceFor({shape:'roof',sx:1}),'roof');
 });
+
+test('fullscreen map uses consistent aspect ratio and reversible markers in portrait and landscape',async()=>{
+ const {mapFrame,mapToScreen,screenToMap,stationMarker}=await import('../src/adventure/projection.js');
+ for(const [w,h] of [[430,932],[932,430],[800,530]]){
+  const frame=mapFrame(w,h);assert.ok(frame.width<=w&&frame.height<=h);assert.ok(Math.abs(frame.width/frame.height-800/530)<1e-8);
+  const marker=stationMarker({x:200,y:185}),p=screenToMap(mapToScreen(marker,frame),frame);assert.ok(Math.hypot(p.x-marker.x,p.y-marker.y)<1e-8);
+ }
+});

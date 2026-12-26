@@ -23,3 +23,10 @@ export function pickMap(screen,nodes,view=WIDE_VIEW){
  for(const n of nodes){const p=stationMarker(n,view),d=Math.hypot(p.x-screen.x,p.y-screen.y);if(d<25&&d<dist){best=n;dist=d;}}
  return best?{x:best.x,y:best.y}:unprojectPoint(screen,view);
 }
+// Orthographic overview fits inside the viewport, maintaining the map's aspect ratio.
+export function mapFrame(width,height){
+ const scale=Math.max(0,Math.min(width/MAP_WIDTH,height/MAP_HEIGHT));
+ return {scale,x:(width-MAP_WIDTH*scale)/2,y:(height-MAP_HEIGHT*scale)/2,width:MAP_WIDTH*scale,height:MAP_HEIGHT*scale};
+}
+export function mapToScreen(point,frame){return {x:frame.x+point.x*frame.scale,y:frame.y+point.y*frame.scale};}
+export function screenToMap(point,frame){return frame.scale?{x:(point.x-frame.x)/frame.scale,y:(point.y-frame.y)/frame.scale}:{x:NaN,y:NaN};}

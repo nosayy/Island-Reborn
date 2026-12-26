@@ -21,12 +21,12 @@ try{
  await page.goto(base+'legacy-sw.js');await page.evaluate(async()=>{await navigator.serviceWorker.register('/legacy-sw.js');await navigator.serviceWorker.ready;});
  await page.waitForFunction(()=>navigator.serviceWorker.controller?.scriptURL.endsWith('legacy-sw.js'));
  await page.evaluate(()=>localStorage.setItem('island-reborn:progress:v1',JSON.stringify({schema:1,revision:0,legacyStars:5,renovations:{beach:0,hut:1},economy:{coins:34,served:2},settings:{graphics:'3d'}})));
- await page.goto(base+'?v=0.0.11.0',{waitUntil:'domcontentloaded'});
+ await page.goto(base+'?fresh=1',{waitUntil:'domcontentloaded'});
  await page.locator('#adventure-btn').click();await page.waitForFunction(()=>document.querySelector('#adventure-render-status').textContent==='3D režim',undefined,{timeout:30000});
  assert.equal(await page.locator('#coins').textContent(),'34');assert.equal(await page.locator('#served').textContent(),'2');assert.equal(await page.locator('body').getAttribute('data-stale'),null);
  assert.equal(await page.locator('#renovation-name').textContent(),'Opraviť mólo · 2 ✦');
  await page.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration())?.waiting,undefined,{timeout:30000});
- await page.locator('#update-game').click();
+ await page.locator('#pause-open').click();await page.locator('#adventure-back').click();await page.locator('#update-game').click();
  await page.waitForFunction(()=>navigator.serviceWorker.controller?.scriptURL.endsWith('/sw.js'),undefined,{timeout:30000});
  await page.waitForURL(/refresh=/);
  await page.waitForFunction(()=>document.querySelector('#offline-status').textContent==='Hra dostupná offline');

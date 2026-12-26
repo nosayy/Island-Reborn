@@ -1,5 +1,5 @@
-import {PROJECTS} from './projects.js?v=0.0.11.0';
-import {isLand} from './economy.js?v=0.0.11.0';
+import {PROJECTS} from './projects.js?v=0.0.12.0';
+import {isLand} from './economy.js?v=0.0.12.0';
 // Work locations are on the navigable side of each project, not inside the model.
 export const RENOVATION_SITES=Object.freeze({
  beach:{x:235,y:403},hut:{x:485,y:231},dock:{x:650,y:315},garden:{x:370,y:235},cafe:{x:568,y:415},

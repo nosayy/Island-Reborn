@@ -1,18 +1,24 @@
-import {PROJECTS} from './core/projects.js?v=0.0.11.0';
-import {LocalRepository,ProgressService,balance} from './core/progress.js?v=0.0.11.0';
-import {CHARACTERS,QUESTS,DELIVERIES,currentQuest,questInfo,deliveryInfo} from './core/story.js?v=0.0.11.0';
-import {RESOURCES} from './core/economy.js?v=0.0.11.0';
-import {createAdventure} from './adventure/controller.js?v=0.0.11.0';
-import {registerOffline} from './core/offline.js?v=0.0.11.0';
-import {createIsland} from './world/island.js?v=0.0.11.0';
+import {PROJECTS} from './core/projects.js?v=0.0.12.0';
+import {LocalRepository,ProgressService,balance} from './core/progress.js?v=0.0.12.0';
+import {CHARACTERS,QUESTS,DELIVERIES,currentQuest,questInfo,deliveryInfo} from './core/story.js?v=0.0.12.0';
+import {RESOURCES} from './core/economy.js?v=0.0.12.0';
+import {createAdventure} from './adventure/controller.js?v=0.0.12.0';
+import {registerOffline} from './core/offline.js?v=0.0.12.0';
+import {createIsland} from './world/island.js?v=0.0.12.0';
 const $=id=>document.getElementById(id);
 let storage;try{storage=localStorage}catch{storage={getItem(){throw Error()},setItem(){throw Error()}}}
 const progress=new ProgressService(new LocalRepository(storage));
 let world,adventure;
-const modal=$('modal'),modalBody=$('modal-body');
+const modal=$('modal'),modalBody=$('modal-body'),panel=$('game-panel'),projectsPanel=$('projects-panel');
+function closePanel(){if(panel.open)panel.close();}
+function openPanel(name,title){closeModal();for(const section of panel.querySelectorAll('[data-game-panel]'))section.hidden=section.dataset.gamePanel!==name;$('game-panel-title').textContent=title;if(!panel.open)panel.showModal();}
+$('panel-close').onclick=closePanel;$('resume-btn').onclick=closePanel;
+$('inventory-open').onclick=()=>openPanel('inventory','Batoh');$('travel-open').onclick=()=>openPanel('travel','Cestovanie');$('resort-open').onclick=()=>openPanel('resort','Rezort');$('pause-open').onclick=()=>openPanel('pause','Pauza');
+$('projects-btn').onclick=()=>projectsPanel.showModal();$('projects-close').onclick=()=>projectsPanel.close();
 function button(label,fn,style='secondary'){const b=document.createElement('button');b.textContent=label;b.className=style;b.onclick=fn;return b;}
 function openModal(title,description,buttons=[]){modalBody.replaceChildren();const h=document.createElement('h2');h.textContent=title;const p=document.createElement('p');p.textContent=description;modalBody.append(h,p,...buttons);if(!modal.open)modal.showModal();}
 function journal(){
+ closePanel();if(projectsPanel.open)projectsPanel.close();
  const p=progress.state,q=currentQuest(p),wrap=document.createElement('div');wrap.className='journal';
  function entry(who,title,description,goal,reward,enabled,action,done=false,points=1){
   const c=CHARACTERS[who],card=document.createElement('article');card.className='journal-entry';
@@ -36,7 +42,7 @@ $('modal-close').onclick=closeModal;
 $('journal-btn').onclick=journal;$('story-open').onclick=journal;$('journal-adventure').onclick=journal;
 function updateHome(){
  const p=progress.state,done=Object.keys(p.renovations).length;const q=currentQuest(p);$('story-title').textContent=q?q.title:'Príbeh dokončený';$('story-goal').textContent=q?(questInfo(p,q)?'Odmena pripravená · '+q.reward+' mincí + 1 ✦':q.goal):'Pokračuj v dodávkach a rozvoji ostrova.';
- $('stars').textContent=balance(p);$('project-count').textContent=done+'/'+PROJECTS.length;$('project-progress').style.width=(done/PROJECTS.length*100)+'%';
+ $('stars').textContent=balance(p);$('hud-stars').textContent=balance(p);$('project-count').textContent=done+'/'+PROJECTS.length;$('project-progress').style.width=(done/PROJECTS.length*100)+'%';
  $('save-status').textContent=progress.saved?'Progres uložený v zariadení':'Uloženie nedostupné';
  document.body.classList.toggle('reduced',p.settings.reducedMotion);
  const list=$('project-list');list.replaceChildren();
@@ -50,15 +56,24 @@ function updateHome(){
  if(!$('home').hidden)world?.update(p);
 }
 function renovate(project,location=null,completed=()=>{}){
+ if(projectsPanel.open)projectsPanel.close();
  openModal(project.name,'Vyber si vzhľad. Renovovanie stojí '+project.cost+' ✦.',project.choices.map((choice,i)=>button(choice,()=>{if(progress.dispatch({type:location?'renovate-site':'renovate',id:project.id,choice:i,...location})){closeModal();updateHome();completed();}},'primary')));
 }
-function home(){adventure?.close();$('adventure').hidden=true;closeModal();$('home').hidden=false;updateHome();}
+function home(){adventure?.close();closePanel();$('adventure').hidden=true;closeModal();$('home').hidden=false;document.body.classList.remove('playing');updateHome();void mountMenuWorld();}
 $('home-link').onclick=e=>{e.preventDefault();if(!$('adventure').hidden)home();};
-$('adventure-btn').onclick=()=>{$('home').hidden=true;$('adventure').hidden=false;adventure.open();};
+$('adventure-btn').onclick=()=>{$('home').hidden=true;$('adventure').hidden=false;document.body.classList.add('playing');world?.dispose();world=null;menuGeneration++;adventure.open();};
 $('adventure-back').onclick=home;
-$('settings-btn').onclick=()=>{
+function settings(){
+ closePanel();
  openModal('Nastavenia','Progres sa ukladá lokálne. Zvuk a online režim pribudnú neskôr.',[button(progress.state.settings.reducedMotion?'Zapnúť animácie':'Obmedziť animácie',()=>{progress.dispatch({type:'settings',reducedMotion:!progress.state.settings.reducedMotion});closeModal();updateHome();})]);
-};
-adventure=createAdventure({progress,onChange:updateHome,onRenovate:renovate});updateHome();createIsland($('world'),$('render-status')).then(w=>{world=w;world.update(progress.state);});
+}
+$('settings-btn').onclick=settings;$('game-settings').onclick=settings;
+const full=$('fullscreen-toggle');full.hidden=!document.fullscreenEnabled||!document.documentElement.requestFullscreen;
+function syncFullscreen(){full.textContent=document.fullscreenElement?'Ukončiť celú obrazovku':'Celá obrazovka';}
+document.addEventListener('fullscreenchange',syncFullscreen);
+full.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();syncFullscreen();closePanel();}catch{full.textContent='Celá obrazovka nie je dostupná';}};
+
+let menuGeneration=0;async function mountMenuWorld(){const generation=++menuGeneration;const w=await createIsland($('world'),$('render-status'));if(generation!==menuGeneration||$('home').hidden){w.dispose();return;}world=w;world.update(progress.state);}
+adventure=createAdventure({progress,onChange:updateHome,onRenovate:renovate,onTravel:closePanel});updateHome();void mountMenuWorld();
 
 void registerOffline($('offline-status'),$('update-game'));

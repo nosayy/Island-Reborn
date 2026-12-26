@@ -1,5 +1,5 @@
-import {nodesFor} from '../core/economy.js?v=0.0.11.0';
-import {worldPoint} from './projection.js?v=0.0.11.0';
+import {nodesFor} from '../core/economy.js?v=0.0.12.0';
+import {worldPoint} from './projection.js?v=0.0.12.0';
 // Original procedural models. Static scenery is batched by shape/material by the renderer.
 export const PALETTES={
  bay:{sand:'#f7dca3',grass:'#78b76a',roof:'#de8252',path:'#d5b77f'},

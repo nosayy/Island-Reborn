@@ -19,20 +19,27 @@ try{
  const page=await context.newPage(),errors=[];
  page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
  const wait3D=()=>page.waitForFunction(()=>document.querySelector('#adventure-render-status').textContent==='3D režim',undefined,{timeout:30000});
- const screenshot=async area=>{if(process.env.SCREENSHOT_DIR){await mkdir(process.env.SCREENSHOT_DIR,{recursive:true});await page.locator('.adventure-stage').screenshot({path:join(process.env.SCREENSHOT_DIR,area+'.png')});}};
+ const screenshot=async area=>{if(process.env.SCREENSHOT_DIR){await mkdir(process.env.SCREENSHOT_DIR,{recursive:true});await page.screenshot({path:join(process.env.SCREENSHOT_DIR,area+'.png')});}};
  await page.goto(base,{waitUntil:'domcontentloaded'});await page.locator('#adventure-btn').click();await wait3D();
  await page.waitForFunction(()=>document.querySelector('.adventure-stage').classList.contains('perspective'));
- await screenshot('bay-third');
+ const assertFullscreen=async()=>{const r=await page.locator('.adventure-stage').boundingBox(),v=page.viewportSize();assert.ok(Math.abs(r.width-v.width)<=1&&Math.abs(r.height-v.height)<=1&&Math.abs(r.x)<=1&&Math.abs(r.y)<=1);assert.equal(await page.evaluate(()=>document.documentElement.scrollHeight>innerHeight),false);};
+ await assertFullscreen();await screenshot('bay-third');
+ await page.locator('#inventory-open').click();assert.equal(await page.locator('#game-panel').evaluate(e=>e.open),true);assert.equal(await page.locator('#game-panel-title').textContent(),'Batoh');
+ await page.locator('#panel-close').click();assert.equal(await page.locator('#game-panel').evaluate(e=>e.open),false);
+ await page.locator('#resort-open').click();assert.equal(await page.locator('#game-panel-title').textContent(),'Rezort');await page.locator('#panel-close').click();
+ await page.locator('#pause-open').click();assert.equal(await page.locator('#game-panel-title').textContent(),'Pauza');await page.locator('#resume-btn').click();
+ await page.setViewportSize({width:932,height:430});await page.waitForTimeout(300);await assertFullscreen();await screenshot('landscape');await page.setViewportSize({width:430,height:932});await page.waitForTimeout(300);
+
  // Touch-like pointer holds on the analog control must move the actual player.
  const joy=await page.locator('#joystick').boundingBox();assert.ok(joy);
  await page.mouse.move(joy.x+joy.width*.19,joy.y+joy.height*.8);await page.mouse.down();
  await page.waitForFunction(()=>document.querySelector('#nearby-label').textContent==='Vylepšenia',undefined,{timeout:30000});await page.mouse.up();
  const stage=await page.locator('#adventure-map').boundingBox();await page.mouse.move(stage.x+stage.width*.55,stage.y+stage.height*.45);await page.mouse.down();await page.mouse.move(stage.x+stage.width*.82,stage.y+stage.height*.45,{steps:10});await page.mouse.up();await page.waitForTimeout(300);await screenshot('bay-orbit');
  await page.locator('#camera-toggle').click();await page.waitForFunction(()=>!document.querySelector('.adventure-stage').classList.contains('perspective'));await screenshot('bay-map');
- assert.equal(await page.locator('#camera-toggle').textContent(),'3D pohľad');
+ assert.equal(await page.locator('#camera-toggle').getAttribute('aria-label'),'3D pohľad');
  const marker=await page.evaluate(async()=>{
-  const {stationMarker}=await import(new URL('src/adventure/projection.js',document.baseURI));const {NODES}=await import(new URL('src/core/economy.js',document.baseURI));
-  const p=stationMarker(NODES[0]),r=document.querySelector('#adventure-map').getBoundingClientRect();return {x:r.x+p.x/800*r.width,y:r.y+p.y/530*r.height};
+  const {stationMarker,mapFrame,mapToScreen}=await import(new URL('src/adventure/projection.js',document.baseURI));const {NODES}=await import(new URL('src/core/economy.js',document.baseURI));
+  const p=stationMarker(NODES[0]),r=document.querySelector('#adventure-map').getBoundingClientRect();const v=mapToScreen(p,mapFrame(r.width,r.height));return {x:r.x+v.x,y:r.y+v.y};
  });
  await page.touchscreen.tap(marker.x,marker.y);
  await page.waitForFunction(()=>document.querySelector('#nearby-label').textContent==='Kokosová palma'&&!document.querySelector('#adventure-action').disabled,undefined,{timeout:30000});
@@ -46,8 +53,8 @@ try{
  await page.waitForFunction(()=>document.querySelector('#renovation-name').textContent.includes('Obnoviť chatku'));
  assert.equal(await page.evaluate(async()=>{const {SAVE_KEY}=await import(new URL('src/core/progress.js',document.baseURI));return JSON.parse(localStorage.getItem(SAVE_KEY)).renovations.beach;}),1);
  await screenshot('renovated-beach');
- await page.locator('#graphics-toggle').click();await page.waitForFunction(()=>document.querySelector('#adventure-render-status').textContent==='2D režim');
- await page.locator('#graphics-toggle').click();await wait3D();
+ await page.locator('#pause-open').click();await page.locator('#graphics-toggle').click();await page.waitForFunction(()=>document.querySelector('#adventure-render-status').textContent==='2D režim');
+ await page.locator('#graphics-toggle').click();await page.locator('#resume-btn').click();await wait3D();
  // Isolated fixture: the real complete campaign is tested separately by full-resort.test.js.
  await page.evaluate(async()=>{
   const {freshProgress,applyCommand,SAVE_KEY}=await import(new URL('src/core/progress.js',document.baseURI));
@@ -58,11 +65,11 @@ try{
  });
  await page.reload({waitUntil:'domcontentloaded'});await page.locator('#adventure-btn').click();await wait3D();
  for(const area of ['grove','lagoon','harbor']){
-  await page.locator('#area-'+area).click();await page.waitForTimeout(500);assert.equal(await page.locator('#adventure-render-status').textContent(),'3D režim');await screenshot(area);
+  await page.locator('#travel-open').click();await page.locator('#area-'+area).click();await page.waitForTimeout(500);assert.equal(await page.locator('#adventure-render-status').textContent(),'3D režim');await screenshot(area);
  }
  await page.evaluate(()=>document.querySelector('.adventure-webgl').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
  await page.waitForFunction(()=>document.querySelector('#adventure-render-status').textContent.includes('nedostupné'),undefined,{timeout:10000});
  assert.equal(await page.locator('.adventure-webgl').count(),0);
  assert.deepEqual(errors.filter(e=>!/WEBGL_lose_context|context lost|favicon|Failed to load resource/.test(e)),[]);
- console.log('PASS real Chromium: all 4 scenes, perspective joystick/orbit, map touch harvest, on-site renovation, mode switch, context-loss fallback');
+ console.log('PASS real Chromium: fullscreen portrait and landscape, menus, all 4 scenes, perspective joystick/orbit, map touch harvest, on-site renovation, mode switch, context-loss fallback');
 }finally{await browser.close();}
