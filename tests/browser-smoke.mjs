@@ -37,6 +37,15 @@ try{
  await page.touchscreen.tap(marker.x,marker.y);
  await page.waitForFunction(()=>document.querySelector('#nearby-label').textContent==='Kokosová palma'&&!document.querySelector('#adventure-action').disabled,undefined,{timeout:30000});
  await page.locator('#adventure-action').click();assert.equal(await page.locator('#inv-coconut').textContent(),'1');
+ // Give the isolated test save two earned contract stars, then actually navigate and renovate.
+ await page.evaluate(async()=>{const {SAVE_KEY}=await import(new URL('src/core/progress.js',document.baseURI));const p=JSON.parse(localStorage.getItem(SAVE_KEY));p.economy.served=3;localStorage.setItem(SAVE_KEY,JSON.stringify(p));});
+ await page.reload({waitUntil:'domcontentloaded'});await page.locator('#adventure-btn').click();await wait3D();
+ await page.locator('#renovation-action').click();
+ await page.waitForFunction(()=>document.querySelector('#renovation-action').textContent==='Renovovať',undefined,{timeout:30000});
+ await page.locator('#renovation-action').click();await page.getByRole('button',{name:'Korálová zátoka',exact:true}).click();
+ await page.waitForFunction(()=>document.querySelector('#renovation-name').textContent.includes('Obnoviť chatku'));
+ assert.equal(await page.evaluate(async()=>{const {SAVE_KEY}=await import(new URL('src/core/progress.js',document.baseURI));return JSON.parse(localStorage.getItem(SAVE_KEY)).renovations.beach;}),1);
+ await screenshot('renovated-beach');
  await page.locator('#graphics-toggle').click();await page.waitForFunction(()=>document.querySelector('#adventure-render-status').textContent==='2D režim');
  await page.locator('#graphics-toggle').click();await wait3D();
  // Isolated fixture: the real complete campaign is tested separately by full-resort.test.js.
@@ -55,5 +64,5 @@ try{
  await page.waitForFunction(()=>document.querySelector('#adventure-render-status').textContent.includes('nedostupné'),undefined,{timeout:10000});
  assert.equal(await page.locator('.adventure-webgl').count(),0);
  assert.deepEqual(errors.filter(e=>!/WEBGL_lose_context|context lost|favicon|Failed to load resource/.test(e)),[]);
- console.log('PASS real Chromium: all 4 scenes, perspective joystick/orbit, map touch harvest, mode switch, context-loss fallback');
+ console.log('PASS real Chromium: all 4 scenes, perspective joystick/orbit, map touch harvest, on-site renovation, mode switch, context-loss fallback');
 }finally{await browser.close();}

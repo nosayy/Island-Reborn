@@ -1,3 +1,4 @@
+import {nextSite,atSite} from './renovation-sites.js';
 import {freshHarbor,openHarbor} from './harbor.js';
 import {freshStory,normalizeStory,claimQuest,claimDelivery,storyPoints} from './story.js';
 import {freshHotel,openHotel} from './hotel.js';
@@ -46,7 +47,9 @@ export function normalize(raw){
 export function applyCommand(p,command){
  const next=normalize(p);
  switch(command.type){
+  case 'renovate-site':
   case 'renovate':{
+   if(command.type==='renovate-site'){const site=nextSite(next,command.area);if(site?.id!==command.id||!atSite(site,command.position))return p;}
    const project=PROJECTS[Object.keys(next.renovations).length];
    if(!project||project.area==='grove'&&!next.economy.grove||project.id!==command.id||!Number.isInteger(command.choice)||!project.choices[command.choice]||balance(next)<project.cost)return p;
    next.renovations[project.id]=command.choice;break;

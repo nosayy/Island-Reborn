@@ -1,6 +1,6 @@
 # Island Reborn
 
-Original mobile-first tropical island restoration game. Version 0.0.9.0 adds third-person exploration, analog movement, obstacle-aware paths and textured scenery, not a finished release.
+Original mobile-first tropical island restoration game. Version 0.0.10.0 adds on-site renovations, visible cargo and enhanced work animations, not a finished release.
 
 ## Run
 No bundler or paid service required. Serve this folder via Acode, GitHub Pages or `python3 -m http.server 8080`. Open the URL in a browser. `npm test` runs the built-in Node tests (Node 20+).
@@ -46,3 +46,10 @@ The 3D player and NPCs now have individual skin/hair/clothes, facial details, ha
 
 ## Next
 More resort areas, production chains, original art assets, island navigation, story, audio, localization, offline PWA and multiplayer. Requires phone playtesting.
+
+### 0.0.10.0 – práca na ostrove
+
+- Aktuálny projekt má vlastné pracovisko. Tlačidlo v dobrodružstve vypočíta trasu po ostrove, po príchode sprístupní výber vzhľadu. Samostatný príkaz kontroluje polohu, oblasť, poradie, body a variant; existujúce renovácie z menu ostávajú kompatibilné.
+- Batoh zobrazuje skutočné zásoby (najviac štyri reprezentatívne predmety); pri úspešnej akcii sa získaný predmet vizuálne presunie od stanoviska k postave. Nejde o nový druh inventára ani samostatnú fyziku.
+- Pohyb má ohyb lakťov a kolien, renovácia krátku animáciu kladiva a častíc. Obmedzenie pohybu vypína časované efekty.
+- Pláž, poškodená chatka, opravené mólo a chodník v sade sa vizuálne menia podľa uloženého progresu. Osem pracovísk je testovaných na dosiahnuteľnosť.

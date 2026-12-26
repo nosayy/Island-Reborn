@@ -1,3 +1,4 @@
+import {nextSite} from '../core/renovation-sites.js';
 // Original top-down canvas scene, independent of the Three.js overview.
 import {FARM_ITEMS} from '../core/resort.js';
 import {nodesFor,COOLDOWN} from '../core/economy.js';
@@ -97,6 +98,7 @@ export function createScene(canvas){
   if(resort.staff.includes('cook'))person(430,265,'#fff2c4');
   if(resort.staff.includes('vendor'))person(500,370,'#54c5b0');
   }
+  const site=nextSite(progress,area);if(site){ellipse(site.x,site.y,17,10,'#e9c76b');text('🔨',site.x,site.y-13,18,'#fff5ce');}
   if(target){ctx.strokeStyle='#fff9cf';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(target.x,target.y,12,6,0,0,Math.PI*2);ctx.stroke();}
   const {x,y}=position;ellipse(x,y+9,15,7,'#154b44aa');line([[x-6,y-5],[x-7,y+7]],'#28495c',7);line([[x+6,y-5],[x+7,y+7]],'#28495c',7);rect(x-12,y-28,24,25,8,'#ffb651');line([[x-11,y-22],[x-17,y-8]],'#d7a47b',5);line([[x+11,y-22],[x+17,y-8]],'#d7a47b',5);ellipse(x,y-35,12,12,'#d8a57e');ellipse(x,y-40,13,7,'#523d31');rect(x-14,y-45,28,5,2,'#f3d996');
  }

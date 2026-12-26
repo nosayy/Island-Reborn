@@ -117,13 +117,26 @@ export function buildWorld(area,progress,add){
  for(let j=0;j<15;j++){const a=j*Math.PI*2/15;stone(Math.cos(a)*7.5,Math.sin(a)*4.9,.16+random()*.2);}
  if(area==='bay'){
   path([390,370],[405,287]);path([405,287],[390,110]);path([405,287],[520,390]);path([215,365],[635,350]);
-  const v=worldPoint({x:485,y:190});hut(v.x,v.z,1.9,1.4,Object.hasOwn(r,'hut')?(r.hut?'#639aca':'#c99e52'):'#957754');
-  if(Object.hasOwn(r,'dock'))dock(6.6,1.15,2.6,r.dock===1);else dock(6.6,1.15,.88,true);
-  if(!Object.hasOwn(r,'beach'))for(let i=0;i<5;i++)m('trunk','#927046',-4.9+i*.65,.1,3.8+Math.sin(i)*.24,.16,.65,.16,Math.PI/2,0,i*.7);
+  const v=worldPoint({x:485,y:190});
+  if(Object.hasOwn(r,'hut'))hut(v.x,v.z,1.9,1.4,r.hut?'#639aca':'#c99e52');
+  else {shadow(v.x,v.z,2.1,1.65);box('#8e7556',v.x,.12,v.z,2.0,.22,1.55);
+   box('#a49070',v.x,.55,v.z-.57,1.9,.85,.25);
+   box('#ad9775',v.x-.83,.48,v.z,.23,.7,1.15);
+   box('#857256',v.x+.82,.31,v.z,.22,.38,1.15);
+   for(let j=0;j<5;j++)m('box',j%2?'#8f7354':'#ac956e',v.x-.65+j*.30,.22,v.z+.23,.23,.14,.95,0,.2*j,.12*j);
+   m('box','#92704d',v.x-.35,.77,v.z-.24,1.55,.16,.72,0,0,-.35);
+   for(const a of [-1,1])box('#735d44',v.x+a*.75,.65,v.z-.5,.10,1.05,.10);
+  }
+  if(Object.hasOwn(r,'dock')){dock(6.6,1.15,2.6,r.dock===1);for(let i=0;i<5;i++)for(const dz of [-.38,.38]){box('#967249',6.6+i*.55,.35,1.15+dz,.09,.62,.09);if(i<4)box('#e4c28a',6.875+i*.55,.49,1.15+dz,.56,.07,.07);}}
+  else {dock(6.6,1.15,.88,true);for(let i=0;i<3;i++)m('box','#917358',7.6+i*.37,-.11,1.15+Math.sin(i)*.14,.20,.12,.76,.28,i*.42,.23);}
+
+  if(!Object.hasOwn(r,'beach')){for(let i=0;i<5;i++){m('trunk','#927046',-4.9+i*.65,.1,3.8+Math.sin(i)*.24,.16,.65,.16,Math.PI/2,0,i*.7);m('box',i%2?'#777f76':'#b8a483',-4.9+i*.61,.065,3.4+Math.sin(i)*.2,.23,.09,.19,0,i*.98);}}
+  else {for(let i=0;i<5;i++)oval('#fff0c8',-4.8+i*.55,.065,3.82+Math.sin(i)*.2,.13,.06,.11);}
+
   if(Object.hasOwn(r,'cafe')){umbrella(2.0,3.8,'#e6a650');lounger(2.65,3.62,'#f3db9c');}
   if(Object.hasOwn(r,'garden'))for(let i=0;i<9;i++){const x=-2.5+i*.53,z=-1.52+Math.sin(i)*.4;oval('#548b46',x,.18,z,.38,.35,.36);oval(r.garden?'#b98bd8':'#eb778d',x,.37,z,.3,.22,.3);}
  }else if(area==='grove'){
-  path([390,370],[450,280],.56);path([450,280],[410,105],.48);path([200,185],[260,315]);path([260,315],[570,355]);
+  if(Object.hasOwn(r,'grove-path')){path([390,370],[450,280],.56);path([450,280],[410,105],.48);}else{for(let i=0;i<7;i++)stone(-.2+Math.sin(i)*.3,2.6-i*.65,.24);}path([200,185],[260,315]);path([260,315],[570,355]);
   disc('#67cbd0',3,-.001,-3.75,2.2,.09,1.15);
   for(let j=0;j<4;j++)stone(3.4+j*.27,-4.2,.45+j*.06);
   if(Object.hasOwn(r,'grove-lodge'))hut(-1.7,-2.4,1.65,1.2,r['grove-lodge']?'#ece2c6':'#bb9652');

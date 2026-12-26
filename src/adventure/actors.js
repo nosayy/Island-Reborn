@@ -2,7 +2,7 @@ import {STAY_TIME,CLEAN_TIME} from '../core/hotel.js';
 export const ACTOR_LIMIT=16;
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 export const ACTION_DURATION=1.1;
-export const ACTIONS={harvest:'reach',farm:'dig',craft:'mix',recipe:'mix',sell:'serve',staff:'wave',upgrade:'carry',reception:'wave',housekeeping:'sweep','hotel-upgrade':'carry',fish:'cast',smoke:'mix',cargo:'carry','harbor-upgrade':'carry'};
+export const ACTIONS={renovation:'build',harvest:'reach',farm:'dig',craft:'mix',recipe:'mix',sell:'serve',staff:'wave',upgrade:'carry',reception:'wave',housekeeping:'sweep','hotel-upgrade':'carry',fish:'cast',smoke:'mix',cargo:'carry','harbor-upgrade':'carry'};
 export function actionFor(kind,area,now){return {kind:ACTIONS[kind]||'wave',area,at:now};}
 export function actionAnimation(event,area,now,reduced=false){
  if(!event||event.area!==area||reduced)return null;
@@ -49,16 +49,18 @@ export function actorPalette(role,variant=0){
  return {skin:role==='player'?'#dca47b':skin,hair,shirt:uniform[role]||shirts[Math.abs(variant)%shirts.length],pants:role==='tourist'?'#d1ae80':'#395875',shoe:'#574a43',white:'#fff2d6',eye:'#302f35',hat:role==='cook'?'#fff5dc':role==='player'?'#c29860':role==='sailor'?'#e7e6c6':null,bag:'#92734b'};
 }
 export function samplePose(mode,phase,reduced=false,action=null){
- const result={bob:0,lean:0,leftArm:0,rightArm:0,leftLeg:0,rightLeg:0,tool:false,toolKind:null};
+ const result={bob:0,lean:0,leftArm:0,rightArm:0,leftLeg:0,rightLeg:0,leftElbow:0,rightElbow:0,leftKnee:0,rightKnee:0,tool:false,toolKind:null};
  if(reduced)return result;
- if(mode==='walk'){const a=Math.sin(phase*8);result.leftLeg=a*.5;result.rightLeg=-a*.5;result.leftArm=-a*.38;result.rightArm=a*.38;result.bob=Math.abs(a)*.045;return result;}
+ if(mode==='walk'){const a=Math.sin(phase*8);result.leftLeg=a*.5;result.rightLeg=-a*.5;result.leftArm=-a*.38;result.rightArm=a*.38;result.bob=Math.abs(a)*.045;result.leftKnee=Math.max(0,-a)*.68;result.rightKnee=Math.max(0,a)*.68;result.leftElbow=-.18-Math.max(0,a)*.3;result.rightElbow=-.18-Math.max(0,-a)*.3;return result;}
  const k=action?.kind||mode,s=action?Math.sin(action.t*Math.PI):.55+.45*Math.sin(phase*4);
  if(k==='idle'){result.bob=Math.sin(phase*2)*.012;return result;}
  if(k==='reach'){result.rightArm=-1.85*s;result.leftArm=-.5*s;result.lean=.12*s;}
  else if(k==='dig'||k==='sweep'){result.rightArm=-.8*s-.18;result.leftArm=-.5*s;result.lean=.22*s;result.tool=true;result.toolKind='sweep';}
  else if(k==='mix'){result.rightArm=-.65-.45*s;result.leftArm=-.5-.3*s;result.tool=true;result.toolKind='bowl';}
  else if(k==='carry'||k==='serve'){result.rightArm=-.95*s-.2;result.leftArm=-.95*s-.2;result.tool=true;result.toolKind='crate';}
+ else if(k==='build'){result.rightArm=-.5-1.6*s;result.rightElbow=-.35;result.leftArm=-.7;result.lean=.14*s;result.tool=true;result.toolKind='hammer';}
  else if(k==='cast'){result.rightArm=-1.8*s;result.lean=.1*s;result.tool=true;result.toolKind='rod';}
  else if(k==='wave'){result.rightArm=-1.5*s;result.bob=.02*s;}
+ if(result.toolKind==='crate'){result.leftElbow=-.45;result.rightElbow=-.45;}
  return result;
 }

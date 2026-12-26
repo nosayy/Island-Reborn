@@ -49,8 +49,8 @@ function updateHome(){
  });
  if(!$('home').hidden)world?.update(p);
 }
-function renovate(project){
- openModal(project.name,'Vyber si vzhľad. Renovovanie stojí '+project.cost+' ✦.',project.choices.map((choice,i)=>button(choice,()=>{if(progress.dispatch({type:'renovate',id:project.id,choice:i})){closeModal();updateHome();}},'primary')));
+function renovate(project,location=null,completed=()=>{}){
+ openModal(project.name,'Vyber si vzhľad. Renovovanie stojí '+project.cost+' ✦.',project.choices.map((choice,i)=>button(choice,()=>{if(progress.dispatch({type:location?'renovate-site':'renovate',id:project.id,choice:i,...location})){closeModal();updateHome();completed();}},'primary')));
 }
 function home(){adventure?.close();$('adventure').hidden=true;closeModal();$('home').hidden=false;updateHome();}
 $('home-link').onclick=e=>{e.preventDefault();if(!$('adventure').hidden)home();};
@@ -59,6 +59,6 @@ $('adventure-back').onclick=home;
 $('settings-btn').onclick=()=>{
  openModal('Nastavenia','Progres sa ukladá lokálne. Zvuk a online režim pribudnú neskôr.',[button(progress.state.settings.reducedMotion?'Zapnúť animácie':'Obmedziť animácie',()=>{progress.dispatch({type:'settings',reducedMotion:!progress.state.settings.reducedMotion});closeModal();updateHome();})]);
 };
-adventure=createAdventure({progress,onChange:updateHome});updateHome();createIsland($('world'),$('render-status')).then(w=>{world=w;world.update(progress.state);});
+adventure=createAdventure({progress,onChange:updateHome,onRenovate:renovate});updateHome();createIsland($('world'),$('render-status')).then(w=>{world=w;world.update(progress.state);});
 
 void registerOffline($('offline-status'));

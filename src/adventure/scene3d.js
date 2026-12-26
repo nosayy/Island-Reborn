@@ -1,3 +1,5 @@
+import {nextSite} from '../core/renovation-sites.js';
+import {ITEM_ART,pickupPosition} from './work-effects.js';
 import {orbitBy,relativeDirection,cameraPose,INITIAL_YAW,INITIAL_PITCH} from './third-person.js';
 import {obstacles} from './navigation.js';
 import {createSurfaces,surfaceFor} from './surfaces.js';
@@ -49,6 +51,14 @@ export function createScene3D(T,overlay,host,onLost){
  }
  function part(parent,shape,color,x,y,z,sx,sy,sz){const m=new T.Mesh(geometry[shape],material(color,shape));m.position.set(x,y,z);m.scale.set(sx,sy,sz);parent.add(m);return m;}
  const characterPool=createCharacterPool(T,moving,geometry);
+ const pickups=Array.from({length:4},()=>part(moving,'sphere','#ffffff',0,0,0,.2,.2,.2));
+ const sparks=Array.from({length:8},()=>part(moving,'box','#ffe2a1',0,0,0,.06,.06,.06));
+ function workEffects(event,position,area,now,reduced){
+  const t=event?.area===area?(now-event.at)/1000:Infinity,items=event?.gain?.flatMap(g=>Array(Math.min(g.count,4)).fill(g.item)).slice(0,4)||[];
+  pickups.forEach((m,i)=>{const a=ITEM_ART[items[i]],f=(t-i*.075)/.72;m.visible=!reduced&&!!a&&!!event?.node&&f>=0&&f<1;if(!m.visible)return;const from=worldPoint(event.node),to={...worldPoint(position),y:.82},v=pickupPosition(from,to,f);m.position.set(v.x,v.y,v.z);m.geometry=geometry[a.shape];m.material=material(a.color,a.shape);m.rotation.set(0,t*3,t*2);m.scale.set(.24,items[i]==='wood'?.38:.24,.24);});
+  sparks.forEach((m,i)=>{m.visible=!reduced&&event?.kind==='build'&&t>=0&&t<1.1;if(!m.visible)return;const v=worldPoint(event.node),a=i*Math.PI/4,f=t/1.1;m.position.set(v.x+Math.cos(a)*f*.95,.28+Math.sin(f*Math.PI)*(.6+i%3*.16),v.z+Math.sin(a)*f*.95);m.rotation.set(f*4,i,f*3);m.scale.setScalar(.075*(1-f));});
+ }
+
  const boats=Array.from({length:2},()=>{const g=new T.Group();moving.add(g);part(g,'sphere','#803f32',0,-.06,0,1.8,.42,.7);part(g,'box','#c88a50',0,.12,0,1.45,.12,.58);part(g,'box','#f5e1bb',-.27,.34,0,.55,.42,.48);part(g,'box','#448eac',-.27,.38,.25,.35,.2,.04);for(let i=0;i<3;i++)part(g,'box','#a86e40',.16+i*.18,.28,0,.17,.22,.32);return g;});
  const waves=Array.from({length:18},(_,i)=>{const m=part(moving,'sphere',i%2?'#7bdfdc':'#39b9c6',0,-.52,0,.46,.014,.045);m.position.z=-7+(i*7%14);return m;});
  const birds=Array.from({length:3},()=>{const g=new T.Group();moving.add(g);part(g,'sphere','#fff1d2',0,0,0,.19,.12,.26);const l=new T.Group(),r=new T.Group();g.add(l,r);part(l,'leaf','#fff6df',-.15,0,0,.35,.12,.23);part(r,'leaf','#fff6df',.15,0,0,.35,.12,.23);return {g,l,r};});
@@ -78,12 +88,14 @@ export function createScene3D(T,overlay,host,onLost){
    ctx.font='20px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(ICON[n.kind==='harvest'?n.item:n.kind]||'•',v.x,v.y+1);
    if(chosen){ctx.font='700 18px system-ui';const w=ctx.measureText(n.label).width+18;ctx.fillStyle='#153f43ef';ctx.beginPath();ctx.roundRect(Math.max(4,Math.min(W-w-4,v.x-w/2)),v.y+22,w,25,7);ctx.fill();ctx.fillStyle='#fff3c9';ctx.fillText(n.label,Math.max(w/2+4,Math.min(W-w/2-4,v.x)),v.y+35);}
   }
+  const site=nextSite(p,area);
+  if(site){const v=screenPoint(site,.16);if(v.x>=15&&v.x<=W-15&&v.y>=15&&v.y<=H-15){ctx.strokeStyle='#ffdf83';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(v.x,v.y,15,9,0,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#775828';ctx.beginPath();ctx.arc(v.x,v.y-22,15,0,Math.PI*2);ctx.fill();ctx.font='19px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🔨',v.x,v.y-22);}}
   // Request bubbles for real queued guests; no fabricated orders.
   for(const a of actors.filter(a=>a.order)){
    const v=screenPoint(a,1.35);if(v.x<15||v.x>W-15||v.y<15||v.y>H-15)continue;
    ctx.fillStyle='#fff5d8';ctx.beginPath();ctx.roundRect(v.x-14,v.y-14,28,26,8);ctx.fill();ctx.font='17px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(({juice:'🍹',coconut:'🥥',lime:'🍋',salad:'🥗',smoothie:'🥤'})[a.order]||'✓',v.x,v.y-1);
   }
-  if(event){const v=screenPoint(position,1.45);ctx.fillStyle='#f8e6a3';ctx.font='bold 22px system-ui';ctx.textAlign='center';ctx.fillText('✓',v.x,v.y-8-event.t*14);}
+  if(event){const v=screenPoint(position,1.45);ctx.fillStyle='#f8e6a3';ctx.font='bold 22px system-ui';ctx.textAlign='center';if(Number.isFinite(v.x)&&Number.isFinite(v.y))ctx.fillText(event.kind==='build'?'✦':'✓',v.x,v.y-8-event.t*14);}
  }
  function draw(p,position,target,active,now,fraction,area,lastAction){
   if(disposed)return false;
@@ -96,9 +108,9 @@ export function createScene3D(T,overlay,host,onLost){
   const dx=lastPosition&&lastArea===area?position.x-lastPosition.x:0,dz=lastPosition&&lastArea===area?position.y-lastPosition.y:0,walking=Math.hypot(dx,dz)>.01;
   if(walking)heading=Math.atan2(dx,dz);
   const event=walking?null:actionAnimation(lastAction,area,now,p.settings.reducedMotion);
-  if(event&&active)heading=Math.atan2(active.x-position.x,active.y-position.y);
+  if(event&&(lastAction?.node||active)){const n=lastAction?.node||active;heading=Math.atan2(n.x-position.x,n.y-position.y);}
   const actors=actorsForArea(p,area,fraction);
-  characterPool.update([{id:'player',role:'player',...position,heading,mode:walking?'walk':'idle',action:event},...actors],phase,p.settings.reducedMotion,dt);
+  characterPool.update([{id:'player',role:'player',...position,heading,mode:walking?'walk':'idle',action:event,inventory:p.economy.inventory},...actors],phase,p.settings.reducedMotion,dt);
   lastPosition={...position};lastArea=area;boats.forEach(b=>b.visible=false);
   if(area==='harbor')p.economy.harbor.boats.forEach((b,i)=>{const g=boats[i];g.visible=true;const sailing=b.job!==null&&b.until>clock;const t=sailing?Math.max(0,Math.min(1,(b.until-clock)/32)):0;g.position.set(sailing?9.25+Math.sin(t*Math.PI)*3.1:9.25,-.11+(p.settings.reducedMotion?0:Math.sin(phase*1.5+i)*.04),1.25+i*1.35);g.rotation.y=sailing?Math.sin(t*Math.PI*2)*.24:0;});
   perspectiveMode=p.settings.camera==='third';camera=perspectiveMode?perspective:ortho;host.classList.toggle('perspective',perspectiveMode);scene.fog=perspectiveMode?fog:null;scene.background.set(perspectiveMode?'#9cdae9':'#198dad');
@@ -110,7 +122,7 @@ export function createScene3D(T,overlay,host,onLost){
   birds.forEach(({g,l,r},i)=>{const a=phase*.33+i*2.15;g.position.set(Math.cos(a)*9.4,4.2+i*.35,Math.sin(a)*6.8);g.rotation.y=-a;l.rotation.z=Math.sin(phase*7+i)*.45;r.rotation.z=-l.rotation.z;});
   smoke.forEach((m,i)=>{m.visible=area==='harbor'&&p.economy.harbor.smokeUntil!==null&&p.economy.harbor.smokeUntil>p.economy.resort.clock;const t=(phase*.52+i*.25)%1;m.position.set(-.88+t*.32,2.15+t*.9,-3.15);m.scale.setScalar(.14+t*.22);});
   waves.forEach((m,i)=>{m.position.x=-11+((i*3.23+(p.settings.reducedMotion?0:now/6000))%22);});
-  renderer.render(scene,camera);labels(p,position,target,active,now,area,actors,event);drawn=true;return true;
+  workEffects(lastAction,position,area,now,p.settings.reducedMotion);renderer.render(scene,camera);labels(p,position,target,active,now,area,actors,event);drawn=true;return true;
  }
  renderer.domElement.className='adventure-webgl';renderer.domElement.setAttribute('aria-hidden','true');
  const lost=e=>{e.preventDefault();onLost();};renderer.domElement.addEventListener('webglcontextlost',lost,{once:true});

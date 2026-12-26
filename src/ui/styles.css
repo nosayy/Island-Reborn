@@ -33,3 +33,4 @@
 .play-surface:has(.adventure-stage.perspective) .interaction button{min-height:52px;padding:8px;font-size:13px;border:1px solid #d5efb9}
 .area-access{border:1px solid #487578;border-radius:11px;padding:8px 11px;margin:8px 0;color:#d4ede0;font-size:12px}.area-access summary{cursor:pointer;font-weight:700}.area-access .area-status{margin:8px 0 0}
 @media(max-width:699px){.adventure-stage.perspective{aspect-ratio:auto;height:clamp(345px,47svh,510px)}.area-nav{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.renovation-site{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 11px;margin:9px 0;border:1px solid #a68e58;border-radius:13px;background:#354b43;color:#ffebaf}.renovation-site>div{display:grid;gap:3px;min-width:0}.renovation-site small{font-size:10px;color:#d4cca6}.renovation-site strong{font-size:13px}.renovation-site button{flex-shrink:0;border-color:#a68e58}
