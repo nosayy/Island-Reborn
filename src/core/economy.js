@@ -1,0 +1,65 @@
+export const RESOURCES={coconut:'Kokos',lime:'Limeta',wood:'Drevo',juice:'Tropický nápoj'};
+export const NODES=[
+ {id:'palm-west',kind:'harvest',item:'coconut',x:200,y:185,label:'Kokosová palma'},
+ {id:'palm-east',kind:'harvest',item:'coconut',x:600,y:125,label:'Kokosová palma'},
+ {id:'lime-north',kind:'harvest',item:'lime',x:390,y:110,label:'Limety'},
+ {id:'lime-south',kind:'harvest',item:'lime',x:215,y:365,label:'Limety'},
+ {id:'wood-east',kind:'harvest',item:'wood',x:635,y:350,label:'Naplavené drevo'},
+ {id:'workshop',kind:'craft',x:405,y:287,label:'Výroba nápojov'},
+ {id:'market',kind:'sell',x:520,y:390,label:'Stánok pri pláži'},
+ {id:'upgrade',kind:'upgrade',x:335,y:410,label:'Vylepšenia'}
+];
+export const CONTRACT_GOALS=[1,3,6,10,15,21,28,36,45,55,66,78];
+export const COOLDOWN=3500;
+export const START={x:390,y:370};
+export const REACH=63;
+export function isLand(x,y){return Number.isFinite(x)&&Number.isFinite(y)&&((x-400)/345)**2+((y-266)/225)**2<=1;}
+export function stepPosition(p,target,distance){
+ if(!isLand(p.x,p.y)||!Number.isFinite(target.x)||!Number.isFinite(target.y)||!Number.isFinite(distance)||distance<0)return p;
+ const dx=target.x-p.x,dy=target.y-p.y,len=Math.hypot(dx,dy);if(!len)return p;
+ const t=Math.min(1,distance/len),next={x:p.x+dx*t,y:p.y+dy*t};
+ return isLand(next.x,next.y)?next:p;
+}
+export function nearby(position){return NODES.filter(n=>Math.hypot(n.x-position.x,n.y-position.y)<=REACH).sort((a,b)=>Math.hypot(a.x-position.x,a.y-position.y)-Math.hypot(b.x-position.x,b.y-position.y))[0]||null;}
+const uint=(n,max)=>Number.isSafeInteger(n)&&n>=0?Math.min(n,max):0;
+export function freshEconomy(){return {inventory:{coconut:0,lime:0,wood:0,juice:0},coins:0,served:0,upgrade:0,harvested:{}}}
+export function normalizeEconomy(raw){
+ const e=freshEconomy();e.upgrade=uint(raw?.upgrade,2);e.coins=uint(raw?.coins,100000000);e.served=uint(raw?.served,100000000);
+ for(const item of Object.keys(e.inventory))e.inventory[item]=uint(raw?.inventory?.[item],capacity(e));
+ for(const n of NODES.filter(n=>n.kind==='harvest')){const t=raw?.harvested?.[n.id];if(Number.isSafeInteger(t)&&t>=0)e.harvested[n.id]=t;}
+ return e;
+}
+export function capacity(e){return 20+e.upgrade*10}
+export function contractStars(e){return CONTRACT_GOALS.filter(goal=>e.served>=goal).length}
+export function nextContract(e){return CONTRACT_GOALS.find(goal=>goal>e.served)??null}
+export function upgradeCost(e){return e.upgrade===0?{coins:24,wood:4}:e.upgrade===1?{coins:60,wood:8}:null}
+export function actionInfo(e,node,now){
+ if(!node)return {ok:false,label:'Priblíž sa k stanovisku'};
+ const inv=e.inventory;
+ switch(node.kind){
+  case 'harvest':{
+   const ms=Math.max(0,COOLDOWN-(now-(e.harvested[node.id]??-COOLDOWN)));
+   if(ms>0)return {ok:false,label:'Obnova '+Math.ceil(ms/1000)+' s'};
+   if(inv[node.item]>=capacity(e))return {ok:false,label:'Inventár plný'};
+   return {ok:true,label:'Zobrať '+RESOURCES[node.item].toLowerCase()};
+  }
+  case 'craft':return {ok:inv.coconut>0&&inv.lime>0&&inv.juice<capacity(e),label:'Vyrobiť nápoj · 1 kokos + 1 limeta'};
+  case 'sell':return {ok:inv.juice>0&&e.coins<=100000000-(8+2*e.upgrade)&&e.served<100000000,label:'Obslúžiť hosťa · +'+(8+2*e.upgrade)+' mincí'};
+  case 'upgrade':{const c=upgradeCost(e);return c?{ok:e.coins>=c.coins&&inv.wood>=c.wood,label:'Vylepšiť · '+c.coins+' mincí + '+c.wood+' drevo'}:{ok:false,label:'Maximálne vylepšenie'};}
+  default:return {ok:false,label:'Nedostupné'};
+ }
+}
+// The command boundary checks proximity and resources. Online authority must supply verified position and clock.
+export function economyAction(previous,command){
+ const node=NODES.find(n=>n.id===command.nodeId),pos=command.position,now=command.now;
+ if(!node||!pos||!isLand(pos.x,pos.y)||Math.hypot(pos.x-node.x,pos.y-node.y)>REACH||!Number.isSafeInteger(now)||now<0)return null;
+ const e=normalizeEconomy(previous);
+ if(!actionInfo(e,node,now).ok)return null;
+ switch(node.kind){
+  case 'harvest':e.inventory[node.item]=Math.min(capacity(e),e.inventory[node.item]+(e.upgrade===2?2:1));e.harvested[node.id]=now;break;
+  case 'craft':e.inventory.coconut--;e.inventory.lime--;e.inventory.juice++;break;
+  case 'sell':e.inventory.juice--;e.coins+=8+2*e.upgrade;e.served++;break;
+  case 'upgrade':{const cost=upgradeCost(e);e.coins-=cost.coins;e.inventory.wood-=cost.wood;e.upgrade++;break;}
+ }
+ return e;
+}

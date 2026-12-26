@@ -1,11 +1,12 @@
 import {LEVELS,TILES,PROJECTS} from './core/levels.js';
 import {MatchGame,adjacent} from './core/match3.js';
 import {LocalRepository,ProgressService,balance} from './core/progress.js';
+import {createAdventure} from './adventure/controller.js';
 import {createIsland} from './world/island.js';
 const $=id=>document.getElementById(id);
 let storage;try{storage=localStorage}catch{storage={getItem(){throw Error()},setItem(){throw Error()}}}
 const progress=new ProgressService(new LocalRepository(storage));
-let world,game,selected=null,busy=false,attempt=0,epoch=0,gesture=null,hints=[];
+let world,adventure,game,selected=null,busy=false,attempt=0,epoch=0,gesture=null,hints=[];
 const modal=$('modal'),modalBody=$('modal-body');
 function button(label,fn,style='secondary'){const b=document.createElement('button');b.textContent=label;b.className=style;b.onclick=fn;return b;}
 function openModal(title,description,buttons=[]){modalBody.replaceChildren();const h=document.createElement('h2');h.textContent=title;const p=document.createElement('p');p.textContent=description;modalBody.append(h,p,...buttons);if(!modal.open)modal.showModal();}
@@ -16,7 +17,7 @@ function updateHome(){
  $('stars').textContent=balance(p);$('project-count').textContent=done+'/'+PROJECTS.length;$('project-progress').style.width=(done/PROJECTS.length*100)+'%';
  $('save-status').textContent=progress.saved?'Progres uložený v zariadení':'Uloženie nedostupné';
  document.body.classList.toggle('reduced',p.settings.reducedMotion);
- $('continue-btn').textContent=p.completed.length===0?'Začať dobrodružstvo':p.completed.length===LEVELS.length?'Všetky úrovne splnené':'Hrať úroveň '+(p.completed.length+1);
+ $('continue-btn').textContent=p.completed.length===0?'Hrať Match-3':p.completed.length===LEVELS.length?'Všetky úrovne splnené':'Hrať úroveň '+(p.completed.length+1);
  $('continue-btn').disabled=p.completed.length===LEVELS.length;
  const list=$('project-list');list.replaceChildren();
  PROJECTS.forEach((project,i)=>{
@@ -26,15 +27,17 @@ function updateHome(){
   const btn=button(i<done?'Hotovo':i>done?'Zamknuté':'✦ '+project.cost,()=>renovate(project),i===done?'primary':'secondary');btn.disabled=i!==done||balance(p)<project.cost;
   row.append(icon,info,btn);list.append(row);
  });
- world?.update(p);
+ if(!$('home').hidden)world?.update(p);
 }
 function renovate(project){
  openModal(project.name,'Vyber si vzhľad. Renovovanie stojí '+project.cost+' ✦.',project.choices.map((choice,i)=>button(choice,()=>{if(progress.dispatch({type:'renovate',id:project.id,choice:i})){closeModal();updateHome();}},'primary')));
 }
-function home(){epoch++;busy=false;selected=null;gesture=null;closeModal();$('puzzle').hidden=true;$('home').hidden=false;updateHome();}
+function home(){adventure?.close();$('adventure').hidden=true;epoch++;busy=false;selected=null;gesture=null;closeModal();$('puzzle').hidden=true;$('home').hidden=false;updateHome();}
 function leave(){if(busy)return;if(game?.status==='playing'){openModal('Opustiť úroveň?','Rozhraná úroveň sa neuloží. Dokončený progres zostáva.',[button('Vrátiť sa na ostrov',home,'primary')]);}else home();}
-$('home-link').onclick=e=>{e.preventDefault();if(!$('puzzle').hidden)leave();};
+$('home-link').onclick=e=>{e.preventDefault();if(!$('puzzle').hidden)leave();else if(!$('adventure').hidden)home();};
 $('leave-btn').onclick=leave;
+$('adventure-btn').onclick=()=>{$('home').hidden=true;$('puzzle').hidden=true;$('adventure').hidden=false;adventure.open();};
+$('adventure-back').onclick=home;
 $('continue-btn').onclick=()=>start(progress.state.completed.length+1);
 $('levels-btn').onclick=()=>{
  const grid=document.createElement('div');grid.className='level-grid';
@@ -47,7 +50,7 @@ $('settings-btn').onclick=()=>{
 };
 function start(id){
  const level=LEVELS.find(x=>x.id===id);if(!level||id>progress.state.completed.length+1)return;
- closeModal();epoch++;busy=false;selected=null;hints=[];gesture=null;game=new MatchGame(level,attempt++);
+ adventure?.close();$('adventure').hidden=true;closeModal();epoch++;busy=false;selected=null;hints=[];gesture=null;game=new MatchGame(level,attempt++);
  $('home').hidden=true;$('puzzle').hidden=false;$('level-title').textContent='Úroveň '+id;$('feedback').textContent='Spoj aspoň tri rovnaké predmety.';
  $('board').style.setProperty('--size',level.size);
  $('board').replaceChildren(...game.board.map((_,i)=>{const b=button('',()=>select(i),'tile');b.dataset.index=i;return b;}));updateStats();paint(game.board);
@@ -82,4 +85,4 @@ board.addEventListener('pointerup',e=>{if(!gesture||gesture.id!==e.pointerId)ret
 });
 board.addEventListener('pointercancel',()=>gesture=null);
 board.addEventListener('click',e=>{if(suppressClick){e.stopImmediatePropagation();e.preventDefault();suppressClick=false;}},true);
-updateHome();createIsland($('world'),$('render-status')).then(w=>{world=w;world.update(progress.state);});
+adventure=createAdventure({progress,onChange:updateHome});updateHome();createIsland($('world'),$('render-status')).then(w=>{world=w;world.update(progress.state);});
