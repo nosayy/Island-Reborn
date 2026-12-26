@@ -1,6 +1,6 @@
 # Island Reborn
 
-Original mobile-first tropical island restoration game. Version 0.0.7.0 adds a playable 3D renderer for all four exploration areas, not a finished release.
+Original mobile-first tropical island restoration game. Version 0.0.8.0 adds rigged characters, living scenery and a close camera, not a finished release.
 
 ## Run
 No bundler or paid service required. Serve this folder via Acode, GitHub Pages or `python3 -m http.server 8080`. Open the URL in a browser. `npm test` runs the built-in Node tests (Node 20+).
@@ -28,6 +28,10 @@ Four rotating cargo orders combine these products with goods from the bay and gr
 
 ## Graphics renderer
 Four original procedural environments feature layered shorelines, foliage, timber structures, paths and area-specific props. A fixed orthographic camera keeps map clicks predictable; station markers map back to the same validated gameplay coordinates. Static geometry is instanced by shape and material, rebuilt only when the zone or visible renovations/room states change. A cached directional shadow map and contact shadows add depth. A small pool of 3D characters and boats updates inside the existing controller frame, with wave accents. The render resolution is capped at 1.5 device pixel ratio. Animated pieces respect reduced motion. The renderer is created only when exploring and disposed on exit, mode switch or WebGL context loss. Loading and runtime failures revert to the preexisting canvas renderer without resetting gameplay. 3D still requires the CDN on first load; A small FPS counter reports the exploration animation-loop cadence (not GPU benchmark data). A Chromium software-WebGL smoke test renders all four areas, checks touch harvesting, toggles 2D/3D and induces a context loss. Actual phone GPU performance still requires device testing. To repeat: install optional Playwright with `npm install --no-save playwright`, run `npx playwright install chromium`, start the local server with `npm start`, then run `npm run test:browser` in another terminal. No Playwright dependency is needed for routine Node tests.
+
+## Living world and detail camera
+Use **Priblížiť** to switch to a player-following 1.75× orthographic camera; **Celý ostrov** returns to the overview. The setting persists and is disabled in 2D fallback. Both views use the exact same coordinate projection for click/tap station selection.
+The 3D player and NPCs now have individual skin/hair/clothes, facial details, hats, bags, hinged limbs and procedural poses. Approved player actions trigger short visual animations, without delaying or repeating the transaction. Real queue arrivals, departures, hotel bookings, room occupancy/cleaning and hired workers drive NPC activity and order bubbles. Gardeners, sailors and birds are decorative only, not additional economic actors. A fixed pool batches character parts into four instanced meshes; static scenery remains instanced. Buildings gain roof ridges, shutters, flower planters, terraces and furniture. Farm models reflect actual empty/growing/ripe state; harbor smoke appears while processing. Reduced motion suppresses procedural movement and action animation. The renderer remains procedural, with no imported character models, collision geometry or skeletal motion clips.
 
 ## Architecture
 - `src/core`: economy, hotel, harbor, story, restoration catalog, validated/versioned progress and storage boundary.

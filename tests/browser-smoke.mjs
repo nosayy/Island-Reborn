@@ -22,6 +22,14 @@ try{
  const screenshot=async area=>{if(process.env.SCREENSHOT_DIR){await mkdir(process.env.SCREENSHOT_DIR,{recursive:true});await page.locator('.adventure-stage').screenshot({path:join(process.env.SCREENSHOT_DIR,area+'.png')});}};
  await page.goto(base,{waitUntil:'domcontentloaded'});await page.locator('#adventure-btn').click();await wait3D();
  await screenshot('bay');
+ await page.locator('#camera-toggle').click();await page.waitForTimeout(300);
+ assert.equal(await page.locator('#camera-toggle').textContent(),'Celý ostrov');await screenshot('bay-close');
+ const closeMarker=await page.evaluate(async()=>{
+  const {stationMarker,cameraView}=await import(new URL('src/adventure/projection.js',document.baseURI));const {NODES,START}=await import(new URL('src/core/economy.js',document.baseURI));
+  const p=stationMarker(NODES.find(n=>n.id==='upgrade'),cameraView(START,true)),r=document.querySelector('#adventure-map').getBoundingClientRect();return {x:r.x+p.x/800*r.width,y:r.y+p.y/530*r.height};
+ });
+ await page.touchscreen.tap(closeMarker.x,closeMarker.y);await page.waitForFunction(()=>document.querySelector('#nearby-label').textContent==='Vylepšenia',undefined,{timeout:30000});
+ await page.locator('#camera-toggle').click();await page.waitForTimeout(300);assert.equal(await page.locator('#camera-toggle').textContent(),'Priblížiť');
  const marker=await page.evaluate(async()=>{
   const {stationMarker}=await import(new URL('src/adventure/projection.js',document.baseURI));const {NODES}=await import(new URL('src/core/economy.js',document.baseURI));
   const p=stationMarker(NODES[0]),r=document.querySelector('#adventure-map').getBoundingClientRect();return {x:r.x+p.x/800*r.width,y:r.y+p.y/530*r.height};
@@ -47,5 +55,5 @@ try{
  await page.waitForFunction(()=>document.querySelector('#adventure-render-status').textContent.includes('nedostupné'),undefined,{timeout:10000});
  assert.equal(await page.locator('.adventure-webgl').count(),0);
  assert.deepEqual(errors.filter(e=>!/WEBGL_lose_context|context lost|favicon|Failed to load resource/.test(e)),[]);
- console.log('PASS real Chromium: all 4 scenes, touch harvest, mode switch, context-loss fallback');
+ console.log('PASS real Chromium: all 4 scenes, close camera touch targeting, harvest, mode switch, context-loss fallback');
 }finally{await browser.close();}

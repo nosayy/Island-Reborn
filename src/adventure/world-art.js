@@ -34,6 +34,12 @@ export function buildWorld(area,progress,add){
  function roof(x,z,w,d,color,height=.9){
   m('roof',color,x,height+.45,z,w+.28,.62,d+.28);
   box('#a76d44',x,height+.12,z+d*.52,w+.31,.09,.13);
+  box('#a76d44',x,height+.12,z-d*.52,w+.31,.09,.13);
+  // Raised ridge and subtle roofing bars along the slopes.
+  box(color,x,height+.79,z,.085,.075,d+.33);
+  for(let i=1;i<=3;i++)for(const a of [-1,1]){
+   const f=i/4;box(color,x+a*(w+.28)*.5*f,height+.76-.62*f,z,.04,.055,d+.29);
+  }
  }
  function hut(x,z,w,d,color,wall='#f3d9a8'){
   shadow(x,z,w+.15,d+.2);
@@ -44,6 +50,17 @@ export function buildWorld(area,progress,add){
   for(const a of [-1,1]){box('#fff1cd',x+a*w*.31,.75,z+d/2+.016,.32,.33,.045);box('#477f89',x+a*w*.31,.75,z+d/2+.045,.24,.25,.04);box('#f2e7c6',x+a*w*.31,.75,z+d/2+.07,.04,.26,.04);}
   for(const a of [-1,1])box('#916a47',x+a*w*.47,.65,z+d/2+.035,.08,1.02,.08);
   box('#b18254',x,.08,z+d/2+.17,.52,.13,.26);
+  for(let j=0;j<4;j++)box('#d5b17e',x-w*.44+j*w*.29,.14,z+d*.59,w*.25,.07,.29);
+  for(const a of [-1,1]){
+   box('#a7794b',x+a*w*.49,.34,z+d*.58,.07,.40,.07);
+   box('#a7794b',x+a*w*.38,.48,z+d*.64,w*.23,.065,.055);
+   // Shutters, sill, flower planter.
+   box('#b68555',x+a*w*.31,.53,z+d*.52+.06,.39,.11,.13);
+   for(let i=0;i<3;i++)oval('#69a45c',x+a*w*.31-.12+i*.12,.63,z+d*.52+.09,.15,.13,.14);
+  }
+  box('#d7ba87',x,.31,z-d*.505,w*.90,.07,.05);
+  box('#d7ba87',x,.58,z-d*.505,w*.9,.05,.05);
+  for(const a of [-1,1])box('#936f4d',x+a*w*.5,.70,z,.035,.68,.09);
  }
  function booth(x,z,color){
   shadow(x,z,1.35,1.1);box('#bb9462',x,.15,z,1.35,.24,1.1);
@@ -51,7 +68,12 @@ export function buildWorld(area,progress,add){
   box('#e6c48f',x,.5,z+.33,1.25,.58,.35);
   box('#95643f',x,.84,z+.34,1.37,.1,.43);
   for(let j=0;j<6;j++)box(j%2?'#fff3d3':color,x-.64+j*.255,1.47,z,.26,.15,1.24);
-  for(let j=0;j<3;j++)box('#99714b',x-.35+j*.34,.97,z+.35,.2,.17,.19);
+  for(let j=0;j<3;j++){box('#99714b',x-.35+j*.34,.97,z+.35,.2,.17,.19);oval(j%2?'#f4cb69':'#85b866',x-.35+j*.34,1.08,z+.35,.12,.13,.12);}
+  box('#d8b484',x,.63,z-.43,1.17,.08,.28);
+  box('#b29165',x-.54,.55,z-.15,.08,.06,.65);
+  box('#b29165',x+.54,.55,z-.15,.08,.06,.65);
+  box(color,x,.6,z+.515,.62,.20,.035);
+  for(let j=0;j<3;j++)box('#fff1cd',x-.15+j*.15,.6,z+.54,.095,.025,.02);
  }
  function path(a,b,w=.38){
   const A=worldPoint({x:a[0],y:a[1]}),B=worldPoint({x:b[0],y:b[1]});
@@ -61,6 +83,15 @@ export function buildWorld(area,progress,add){
   for(let i=0;i<Math.round(length/.22);i++)box(dark?(i%2?'#8f603c':'#a97c4c'):(i%2?'#bd9361':'#cfa574'),x+i*.22,.08,z,.21,.15,.84);
   for(let i=0;i<Math.round(length/.55);i++)for(const d of [-.32,.32])box('#8a6443',x+i*.55,-.08,z+d,.13,.6,.13);
  }
+ function umbrella(x,z,color){
+  m('trunk','#b5946c',x,.73,z,.055,1.45,.055);m('roof',color,x,1.35,z,.88,.24,.88,0,Math.PI/2);
+  m('roof',color,x,1.35,z,.88,.24,.88);disc('#b69567',x,.28,z,.49,.055,.49);
+ }
+ function lounger(x,z,color){
+  for(const a of [-1,1])box('#ad8053',x+a*.17,.1,z,.055,.2,.72);
+  box(color,x,.21,z,.38,.07,.65);m('box',color,x,.35,z-.26,.38,.075,.32,-.58,0,0);
+ }
+ function crate(x,z,s=.26){box('#b78348',x,s*.5,z,s,s,s);for(const a of [-1,1])box('#875e3b',x+a*s*.36,s*.5,z+s*.51,s*.10,s*.88,.028);}
  // Sea floor, shallow reef, sandy raised island and inset grass surface.
  box('#198dad',0,-.72,0,80,.2,80);
  disc('#26b9be',0,-.46,0,18.55,.18,12.65);
@@ -81,6 +112,7 @@ export function buildWorld(area,progress,add){
   const v=worldPoint({x:485,y:190});hut(v.x,v.z,1.9,1.4,Object.hasOwn(r,'hut')?(r.hut?'#639aca':'#c99e52'):'#957754');
   if(Object.hasOwn(r,'dock'))dock(6.6,1.15,2.6,r.dock===1);else dock(6.6,1.15,.88,true);
   if(!Object.hasOwn(r,'beach'))for(let i=0;i<5;i++)m('trunk','#927046',-4.9+i*.65,.1,3.8+Math.sin(i)*.24,.16,.65,.16,Math.PI/2,0,i*.7);
+  if(Object.hasOwn(r,'cafe')){umbrella(2.0,3.8,'#e6a650');lounger(2.65,3.62,'#f3db9c');}
   if(Object.hasOwn(r,'garden'))for(let i=0;i<9;i++){const x=-2.5+i*.53,z=-1.52+Math.sin(i)*.4;oval('#548b46',x,.18,z,.38,.35,.36);oval(r.garden?'#b98bd8':'#eb778d',x,.37,z,.3,.22,.3);}
  }else if(area==='grove'){
   path([390,370],[450,280],.56);path([450,280],[410,105],.48);path([200,185],[260,315]);path([260,315],[570,355]);
@@ -90,11 +122,13 @@ export function buildWorld(area,progress,add){
  }else if(area==='lagoon'){
   path([230,340],[405,220]);path([405,220],[570,340]);path([405,220],[390,370]);
   disc('#58b5bd',0,.026,3,3.8,.06,1.3);disc('#8ee4da',0,.06,3,3.4,.02,1.03);
+  umbrella(-2.2,3.2,'#eeaa73');umbrella(2.1,3.15,'#76b5c5');lounger(-1.6,3.1,'#eee1b9');lounger(1.55,3.2,'#eee1b9');
   e.hotel.rooms.forEach((room,i)=>hut(-3.1+i*2.05,-3.15,1.6,1.25,room.state==='dirty'?'#d89b6d':room.state==='occupied'?'#9b93bf':room.state==='cleaning'?'#80b7cc':'#6eb6a5','#f8e6c9'));
  }else{
   path([170,265],[350,150]);path([350,150],[555,265]);path([555,265],[410,385]);
   dock(-9.15,0,3.1);dock(4.0,0,4.7);
-  for(let i=0;i<6;i++)box('#b78348',3.9+i*.22,.24,.47,.21,.32,.23);
+  for(let i=0;i<6;i++)crate(3.9+i*.30,.47,.27);
+  for(let i=0;i<3;i++)crate(4.5+i*.32,1.1,.29);
  }
  for(const n of nodesFor(area)){
   const {x,z}=worldPoint(n);
@@ -104,7 +138,11 @@ export function buildWorld(area,progress,add){
    else tree(x,z,n.item==='mango'?'#f5b84f':'#c9e964');
   }else if(n.kind==='farm'){
    box('#a4734c',x,.1,z,1.55,.16,1.04);
-   for(let j=0;j<3;j++){box('#73543b',x-.49+j*.48,.19,z,.15,.09,.95);for(let k=0;k<2;k++)oval('#70ae54',x-.49+j*.48,.25,z-.22+k*.45,.28,.25,.3);}
+   const until=e.resort.plots[n.id],stage=until===undefined?'empty':until<=e.resort.clock?'ripe':'growing';
+   for(let j=0;j<3;j++){
+    box('#73543b',x-.49+j*.48,.19,z,.15,.09,.95);
+    if(stage!=='empty')for(let k=0;k<2;k++){const a=x-.49+j*.48,b=z-.22+k*.45,s=stage==='ripe'?.30:.14;oval('#70ae54',a,.20+s*.4,b,s,s,s);if(stage==='ripe')oval(n.id.includes('lime')?'#c5e360':n.id.includes('mango')?'#f3b84f':'#a47b46',a+.06,.34,b+.03,.12,.13,.13);}
+   }
   }else if(n.kind==='fish'){
    dock(x-.7,z,1.6);box('#986a43',x-.38,.46,z,.07,.8,.08);m('trunk','#c99b65',x-.04,.8,z,.055,.85,.055,0,0,-1.1);
   }else if(n.kind==='smoke'){
@@ -118,5 +156,6 @@ export function buildWorld(area,progress,add){
  }
 }
 export function worldSignature(area,p){
- return JSON.stringify([area,p.renovations,area==='lagoon'?p.economy.hotel.rooms.map(r=>r.state):null]);
+ const e=p.economy;const plots=nodesFor(area).filter(n=>n.kind==='farm').map(n=>{const t=e.resort.plots[n.id];return t===undefined?0:t<=e.resort.clock?2:1;});
+ return JSON.stringify([area,p.renovations,area==='lagoon'?e.hotel.rooms.map(r=>r.state):null,plots]);
 }

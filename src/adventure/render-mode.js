@@ -23,6 +23,7 @@ export function createRenderMode(canvas,status,{loadThree=()=>import(THREE_URL),
    if(spatial){try{if(spatial.draw(...args)){if(!ready3d){ready3d=true;host.classList.add('spatial');show('3D režim');}return;}}catch{fail();}}
    flat.draw(...args);
   },
+  is3D(){return ready3d;},
   point(event,area){return spatial&&ready3d?spatial.point(event,area):flat.point(event);}
  };
 }
