@@ -22,7 +22,8 @@ export function buildWorld(area,progress,add){
   for(let i=0;i<5;i++){const t=i/5;m('trunk',i%2?'#95693e':'#b1814c',x+.19*t*t*s,.18*s+height*t,z,.18*s,.42*s,.18*s,0,0,-.08*t);}
   for(let j=0;j<7;j++){
    const a=j*Math.PI*2/7,dx=Math.cos(a),dz=Math.sin(a);
-   m('leaf',j%3===0?'#84c35e':j%2?'#297e50':'#45a45f',x+.19*s+dx*.47*s,height+.1*s,z+dz*.47*s,1.04*s,.35*s,.43*s,0,-a,0);
+   m('leaf',j%3===0?'#84c35e':j%2?'#297e50':'#45a45f',x+.19*s+dx*.47*s,height+.1*s,z+dz*.47*s,1.22*s,.49*s,.54*s,0,-a,0);
+   if(j%2===0)m('leaf','#419952',x+.19*s+dx*.27*s,height+.22*s,z+dz*.27*s,.72*s,.45*s,.37*s,0,-a+.25,.25);
   }
   for(let j=0;j<3;j++)oval('#9b6b37',x+.19*s+Math.cos(j*2.1)*.14*s,height-.12*s,z+Math.sin(j*2.1)*.14*s,.18*s,.23*s,.18*s);
  }
@@ -98,12 +99,19 @@ export function buildWorld(area,progress,add){
  disc('#7ce2d2',0,-.34,0,17.9,.12,11.9);
  disc(area==='bay'&&r.beach===1?'#efbda1':p.sand,0,-.19,0,17.25,.38,11.25);
  disc(p.grass,0,.001,-.32,14.4,.035,8.75);
+ // Remote silhouettes provide horizon depth, outside the playable ellipse.
+ for(const [x,z,w,d] of [[-18,-20,8,4.2],[15,-24,11,5.4],[24,4,7,3.8],[-22,16,9,5]]){
+  disc('#b8c5a0',x,-.34,z,w,.16,d);disc('#81ac80',x,-.20,z,w*.85,.19,d*.75);
+  oval('#7da888',x,.26,z,w*.73,1.35,d*.72);oval('#89b38b',x+w*.15,.38,z-.3,w*.43,1.75,d*.52);
+ }
+
  for(let i=0;i<64;i++){
   const a=random()*Math.PI*2,d=Math.sqrt(random()),x=Math.cos(a)*7*d,z=Math.sin(a)*4.1*d-.32;
   // Do not block interaction sites; grass and flowers are ground-level decorations.
   if(nodesFor(area).some(n=>{const v=worldPoint(n);return Math.hypot(v.x-x,v.z-z)<.85;}))continue;
   const s=.07+random()*.12;oval(i%4===0?'#e7d28d':'#58964f',x,.07,z,s*2,.15,s*2);
   if(i%5===0)oval(i%2?'#f3a5a2':'#f9d977',x,.17,z,.18,.12,.17);
+  if(i%2===0)for(let k=0;k<3;k++)m('leaf',k%2?'#559d52':'#76b75a',x+(k-1)*.07,.08,z,.28,.45,.055,0,k*2,.75+k*.25);
  }
  for(const [x,z,s] of [[-6.1,-.8,.85],[5.9,-1.7,.9],[-3.4,-3.9,.8],[2.7,-4,.72],[-5.7,2.1,.64],[5.35,2.9,.65]])palm(x,z,s);
  for(let j=0;j<15;j++){const a=j*Math.PI*2/15;stone(Math.cos(a)*7.5,Math.sin(a)*4.9,.16+random()*.2);}

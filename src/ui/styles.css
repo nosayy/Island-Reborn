@@ -14,3 +14,22 @@
 #adventure-fps{margin-left:auto;font-variant-numeric:tabular-nums;color:#c4efc6;white-space:nowrap}
 
 .adventure-map-toolbar{flex-wrap:wrap}.adventure-map-toolbar button{min-height:44px;padding-inline:8px;white-space:nowrap}@media(max-width:360px){.adventure-map-toolbar{gap:4px}.adventure-map-toolbar button{font-size:11px}}
+
+/* Perspective play: a larger viewport and an analog thumb control. */
+.adventure-stage.perspective{aspect-ratio:4/3;min-height:280px}
+.look-help{font-size:11px;color:#bfdfd4;margin:6px 0;line-height:1.35}
+.joystick{display:none;position:relative;width:94px;height:94px;border:2px solid #649890;border-radius:50%;background:radial-gradient(circle,#244b50 0%,#183f46 62%,#143239 100%);touch-action:none;flex:none;user-select:none;--jx:0px;--jy:0px}
+.joystick:before{content:'';position:absolute;inset:12px;border:1px dashed #7eb7a477;border-radius:50%}
+.joystick span{position:absolute;width:43px;height:43px;left:50%;top:50%;border:2px solid #b2dfc5;border-radius:50%;background:linear-gradient(145deg,#96d9b8,#428e79);box-shadow:0 6px 12px #061e2b70;transform:translate(calc(-50% + var(--jx)),calc(-50% + var(--jy)));pointer-events:none}
+.adventure-controls.third-person .joystick{display:block}.adventure-controls.third-person .dpad{display:none}
+.adventure-controls.third-person .interaction button{min-height:60px;font-size:15px}
+@media(min-width:700px){.adventure-stage.perspective{aspect-ratio:16/10;min-height:0}}
+
+.play-surface{position:relative}
+.play-surface:has(.adventure-stage.perspective) .adventure-controls.third-person{position:absolute;inset:auto 10px 11px;z-index:3;display:flex;align-items:flex-end;justify-content:space-between;margin:0;gap:14px;pointer-events:none}
+.play-surface:has(.adventure-stage.perspective) .joystick{pointer-events:auto;background:radial-gradient(circle,#244b50ba,#183f46a8);border-color:#e4ffebaa;box-shadow:0 3px 14px #06263050}
+.play-surface:has(.adventure-stage.perspective) .interaction{pointer-events:auto;max-width:51%;filter:drop-shadow(0 3px 6px #062a3277)}
+.play-surface:has(.adventure-stage.perspective) .interaction p{background:#123e43da;padding:5px 8px;border-radius:10px;font-weight:600;color:#f4ffed;font-size:12px}
+.play-surface:has(.adventure-stage.perspective) .interaction button{min-height:52px;padding:8px;font-size:13px;border:1px solid #d5efb9}
+.area-access{border:1px solid #487578;border-radius:11px;padding:8px 11px;margin:8px 0;color:#d4ede0;font-size:12px}.area-access summary{cursor:pointer;font-weight:700}.area-access .area-status{margin:8px 0 0}
+@media(max-width:699px){.adventure-stage.perspective{aspect-ratio:auto;height:clamp(345px,47svh,510px)}.area-nav{grid-template-columns:repeat(4,minmax(0,1fr))}}

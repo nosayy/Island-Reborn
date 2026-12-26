@@ -36,7 +36,7 @@ test('close camera transforms every visible marker back to exactly the same worl
    assert.deepEqual(pickMap(stationMarker(n,view),nodesFor(area),view),{x:n.x,y:n.y});
   }
  }
- const p=applyCommand(freshProgress(),{type:'settings',camera:'close'});assert.equal(normalize(p).settings.camera,'close');assert.equal(normalize({...p,settings:{camera:'bad'}}).settings.camera,'wide');
+ const p=applyCommand(freshProgress(),{type:'settings',camera:'close'});assert.equal(normalize(p).settings.camera,'close');assert.equal(normalize({...p,settings:{camera:'bad'}}).settings.camera,'third');
 });
 test('farm appearance updates only at real planting and maturity transitions',()=>{
  const p=freshProgress(),collect=()=>{const v=[];buildWorld('bay',p,s=>v.push(s));return v;};const empty=collect(),before=worldSignature('bay',p);

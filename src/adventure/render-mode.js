@@ -24,6 +24,9 @@ export function createRenderMode(canvas,status,{loadThree=()=>import(THREE_URL),
    flat.draw(...args);
   },
   is3D(){return ready3d;},
+  isPerspective(){return !!(ready3d&&spatial?.isPerspective?.());},
+  orbit(dx,dy){if(ready3d)spatial?.orbit?.(dx,dy);},
+  direction(x,y){return ready3d&&spatial?.direction?spatial.direction(x,y):{x,y};},
   point(event,area){return spatial&&ready3d?spatial.point(event,area):flat.point(event);}
  };
 }
