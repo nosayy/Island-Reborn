@@ -1,5 +1,5 @@
 import {LEVELS,PROJECTS} from './levels.js';
-import {freshEconomy,normalizeEconomy,contractStars,economyAction} from './economy.js';
+import {freshEconomy,normalizeEconomy,contractStars,economyAction,economyTick} from './economy.js';
 export const SAVE_KEY='island-reborn:progress:v1';
 export function freshProgress(){return {schema:1,revision:0,completed:[],renovations:{},economy:freshEconomy(),settings:{reducedMotion:false}}}
 export function balance(p){return p.completed.length+contractStars(p.economy??freshEconomy())-Object.keys(p.renovations).reduce((sum,id)=>sum+(PROJECTS.find(x=>x.id===id)?.cost||0),0)}
@@ -30,6 +30,7 @@ export function applyCommand(p,command){
    if(!project||project.id!==command.id||!Number.isInteger(command.choice)||!project.choices[command.choice]||balance(next)<project.cost)return p;
    next.renovations[project.id]=command.choice;break;
   }
+  case 'resort-tick':{const updated=economyTick(next.economy);if(!updated)return p;next.economy=updated;break;}
   case 'economy-action':{const updated=economyAction(next.economy,command);if(!updated)return p;next.economy=updated;break;}
   case 'settings': next.settings.reducedMotion=command.reducedMotion===true;break;
   default:return p;

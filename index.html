@@ -18,6 +18,7 @@
  <div class="adventure-stats"><span>Hostia <b id="served">0</b></span><span>Vylepšenie <b id="upgrade-level">0/2</b></span><span>Kapacita <b id="capacity">20</b></span></div>
  <canvas id="adventure-map" aria-label="Mapa zátoky; pohyb dotykom, šípkami alebo WASD"></canvas>
  <div class="adventure-inventory" aria-label="Inventár"><div>🥥 <b id="inv-coconut">0</b><small>Kokos</small></div><div>🍋 <b id="inv-lime">0</b><small>Limeta</small></div><div>🪵 <b id="inv-wood">0</b><small>Drevo</small></div><div>🍹 <b id="inv-juice">0</b><small>Nápoj</small></div></div>
+ <div class="guest-panel"><div><strong id="guest-order">Čakáme na turistov</strong><small>Rad <b id="guest-queue">0/4</b></small></div><div><small>Zamestnanci</small><strong id="staff-count">0/2</strong></div></div>
  <div class="adventure-controls"><div class="dpad" aria-label="Pohyb"><button data-direction="ArrowUp" aria-label="Hore">↑</button><button data-direction="ArrowLeft" aria-label="Vľavo">←</button><button data-direction="ArrowDown" aria-label="Dole">↓</button><button data-direction="ArrowRight" aria-label="Vpravo">→</button></div><div class="interaction"><p id="nearby-label"></p><button class="primary" id="adventure-action">Priblíž sa k stanovisku</button></div></div>
  <p id="adventure-feedback" role="status">Zbieraj kokos a limetu, priprav nápoj a obslúž hosťa.</p>
  <div class="contract"><strong>Objednávky zátoky</strong><span id="contract"></span></div>
@@ -30,6 +31,6 @@
  <button class="secondary" id="retry-btn">Reštartovať úroveň</button>
 </section>
 <dialog id="modal"><div id="modal-body"></div><button class="secondary" id="modal-close">Zavrieť</button></dialog>
-<footer><span>Island Reborn • 0.0.2.0</span><span id="save-status" role="status"></span></footer>
+<footer><span>Island Reborn • 0.0.3.0</span><span id="save-status" role="status"></span></footer>
 </main><script type="module" src="src/main.js"></script>
 </body></html>

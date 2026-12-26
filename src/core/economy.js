@@ -1,3 +1,4 @@
+import {freshResort,normalizeResort,saleInfo,serveGuest,farmInfo,farmAction,staffInfo,hireStaff,stepResort} from './resort.js';
 export const RESOURCES={coconut:'Kokos',lime:'Limeta',wood:'Drevo',juice:'Tropický nápoj'};
 export const NODES=[
  {id:'palm-west',kind:'harvest',item:'coconut',x:200,y:185,label:'Kokosová palma'},
@@ -7,7 +8,10 @@ export const NODES=[
  {id:'wood-east',kind:'harvest',item:'wood',x:635,y:350,label:'Naplavené drevo'},
  {id:'workshop',kind:'craft',x:405,y:287,label:'Výroba nápojov'},
  {id:'market',kind:'sell',x:520,y:390,label:'Stánok pri pláži'},
- {id:'upgrade',kind:'upgrade',x:335,y:410,label:'Vylepšenia'}
+ {id:'upgrade',kind:'upgrade',x:335,y:410,label:'Vylepšenia'},
+ {id:'farm-coconut',kind:'farm',x:275,y:245,label:'Kokosový záhon'},
+ {id:'farm-lime',kind:'farm',x:540,y:255,label:'Limetový záhon'},
+ {id:'staff',kind:'staff',x:660,y:235,label:'Zamestnanci'}
 ];
 export const CONTRACT_GOALS=[1,3,6,10,15,21,28,36,45,55,66,78];
 export const COOLDOWN=3500;
@@ -22,12 +26,12 @@ export function stepPosition(p,target,distance){
 }
 export function nearby(position){return NODES.filter(n=>Math.hypot(n.x-position.x,n.y-position.y)<=REACH).sort((a,b)=>Math.hypot(a.x-position.x,a.y-position.y)-Math.hypot(b.x-position.x,b.y-position.y))[0]||null;}
 const uint=(n,max)=>Number.isSafeInteger(n)&&n>=0?Math.min(n,max):0;
-export function freshEconomy(){return {inventory:{coconut:0,lime:0,wood:0,juice:0},coins:0,served:0,upgrade:0,harvested:{}}}
+export function freshEconomy(){return {inventory:{coconut:0,lime:0,wood:0,juice:0},coins:0,served:0,upgrade:0,harvested:{},resort:freshResort()}}
 export function normalizeEconomy(raw){
  const e=freshEconomy();e.upgrade=uint(raw?.upgrade,2);e.coins=uint(raw?.coins,100000000);e.served=uint(raw?.served,100000000);
  for(const item of Object.keys(e.inventory))e.inventory[item]=uint(raw?.inventory?.[item],capacity(e));
  for(const n of NODES.filter(n=>n.kind==='harvest')){const t=raw?.harvested?.[n.id];if(Number.isSafeInteger(t)&&t>=0)e.harvested[n.id]=t;}
- return e;
+ e.resort=normalizeResort(raw?.resort);return e;
 }
 export function capacity(e){return 20+e.upgrade*10}
 export function contractStars(e){return CONTRACT_GOALS.filter(goal=>e.served>=goal).length}
@@ -44,7 +48,9 @@ export function actionInfo(e,node,now){
    return {ok:true,label:'Zobrať '+RESOURCES[node.item].toLowerCase()};
   }
   case 'craft':return {ok:inv.coconut>0&&inv.lime>0&&inv.juice<capacity(e),label:'Vyrobiť nápoj · 1 kokos + 1 limeta'};
-  case 'sell':return {ok:inv.juice>0&&e.coins<=100000000-(8+2*e.upgrade)&&e.served<100000000,label:'Obslúžiť hosťa · +'+(8+2*e.upgrade)+' mincí'};
+  case 'sell':return saleInfo(e);
+  case 'farm':return farmInfo(e,node.id,capacity(e));
+  case 'staff':return staffInfo(e);
   case 'upgrade':{const c=upgradeCost(e);return c?{ok:e.coins>=c.coins&&inv.wood>=c.wood,label:'Vylepšiť · '+c.coins+' mincí + '+c.wood+' drevo'}:{ok:false,label:'Maximálne vylepšenie'};}
   default:return {ok:false,label:'Nedostupné'};
  }
@@ -58,8 +64,12 @@ export function economyAction(previous,command){
  switch(node.kind){
   case 'harvest':e.inventory[node.item]=Math.min(capacity(e),e.inventory[node.item]+(e.upgrade===2?2:1));e.harvested[node.id]=now;break;
   case 'craft':e.inventory.coconut--;e.inventory.lime--;e.inventory.juice++;break;
-  case 'sell':e.inventory.juice--;e.coins+=8+2*e.upgrade;e.served++;break;
+  case 'sell':if(!serveGuest(e))return null;break;
+  case 'farm':if(!farmAction(e,node.id,capacity(e)))return null;break;
+  case 'staff':if(!hireStaff(e))return null;break;
   case 'upgrade':{const cost=upgradeCost(e);e.coins-=cost.coins;e.inventory.wood-=cost.wood;e.upgrade++;break;}
  }
  return e;
 }
+
+export function economyTick(previous){const e=normalizeEconomy(previous);return stepResort(e,capacity(e))?e:null;}

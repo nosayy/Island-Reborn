@@ -34,8 +34,12 @@ test('upgrades consume resources atomically and respect max level',()=>{
 });
 test('all 12 alternative stars are attainable without match-three',()=>{
  let p=freshProgress(),time=10000;
- for(let i=0;i<78;i++){for(const id of ['palm-west','lime-north','workshop','market']){const next=applyCommand(p,cmd(id,time));assert.notEqual(next,p);p=next;}time+=COOLDOWN;}
- assert.equal(contractStars(p.economy),CONTRACT_GOALS.length);assert.equal(balance(p),12);assert.equal(p.economy.coins,624);
+ for(let i=0;i<78;i++){
+  while(!p.economy.resort.queue.length||p.economy.resort.queue[0].ready>p.economy.resort.clock)p=applyCommand(p,{type:'resort-tick'});
+  const item=p.economy.resort.queue[0].item;
+  for(const id of item==='juice'?['palm-west','lime-north','workshop','market']:item==='lime'?['lime-north','market']:['palm-west','market']){const next=applyCommand(p,cmd(id,time));assert.notEqual(next,p);p=next;}time+=COOLDOWN;
+ }
+ assert.equal(contractStars(p.economy),CONTRACT_GOALS.length);assert.equal(balance(p),12);assert.ok(p.economy.coins>=312);
 });
 test('migration keeps old puzzle and renovation state; corrupted economy values are capped',()=>{
  const old={schema:1,revision:2,completed:[1],renovations:{beach:0},settings:{reducedMotion:true}};

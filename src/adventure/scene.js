@@ -1,4 +1,5 @@
 // Original top-down canvas scene, independent of the Three.js overview.
+import {FARM_ITEMS} from '../core/resort.js';
 import {NODES,COOLDOWN} from '../core/economy.js';
 export function createScene(canvas){
  const ctx=canvas.getContext('2d');const W=800,H=530;let scaleX=1,scaleY=1;
@@ -11,7 +12,12 @@ export function createScene(canvas){
  function bush(x,y){ellipse(x,y+5,28,13,'#226e4655');for(let i=0;i<5;i++){const a=i*2.4;ellipse(x+Math.cos(a)*12,y+Math.sin(a)*8,15,12,i%2?'#408b4c':'#5eac53');ellipse(x+Math.cos(a)*15,y+Math.sin(a)*9,5,5,'#c9e74c');}}
  function booth(x,y,color,renovated){ellipse(x,y+9,50,12,'#275e5055');rect(x-43,y-35,86,45,8,renovated?'#dca968':'#978168');rect(x-51,y-47,102,24,7,color);for(let i=0;i<5;i++)rect(x-49+i*20,y-45,10,20,2,'#fff0c480');rect(x-31,y-13,62,11,3,'#65472f');}
  function label(n,active){const y=n.y+25;ctx.font='700 18px system-ui';const width=ctx.measureText(n.label).width+18;rect(n.x-width/2,y-17,width,24,8,active?'#0c4d48':'#10383bd9');text(n.label,n.x,y+1,18);}
- function draw(progress,position,target,active,now){
+ function person(x,y,color,phase=0){
+  ellipse(x,y+7,11,5,'#164f4390');const stride=Math.sin(phase)*4;
+  line([[x-4,y-4],[x-5+stride,y+5]],'#30465c',5);line([[x+4,y-4],[x+5-stride,y+5]],'#30465c',5);
+  rect(x-9,y-22,18,19,6,color);ellipse(x,y-27,9,10,'#c98e6b');ellipse(x,y-32,10,5,'#674c39');
+ }
+ function draw(progress,position,target,active,now,fraction=0){
   resize();ctx.setTransform(scaleX,0,0,scaleY,0,0);
   const sea=ctx.createLinearGradient(0,0,W,H);sea.addColorStop(0,'#1dbfc3');sea.addColorStop(1,'#167f9d');ctx.fillStyle=sea;ctx.fillRect(0,0,W,H);
   for(let i=0;i<12;i++){const x=(i*83+(progress.settings.reducedMotion?0:now/150))%W,y=(i*79)%H;line([[x,y],[x+16,y-3],[x+31,y]],'#d4fff344',3);}
@@ -27,11 +33,26 @@ export function createScene(canvas){
    else if(n.item==='lime')bush(n.x,n.y-7);
    else if(n.item==='wood'){for(let i=0;i<3;i++){rect(n.x-32+i*8,n.y-28+i*8,50,13,6,'#947048');ellipse(n.x+17+i*8,n.y-21+i*8,7,7,'#d7ad71');}}
    else if(n.kind==='craft')booth(n.x,n.y,'#45aaa0',true);
-   else if(n.kind==='sell'){booth(n.x,n.y,Object.hasOwn(r,'cafe')?(r.cafe?'#e4a449':'#38b8ac'):'#e78f56',true);ellipse(n.x+55,n.y-2,11,8,'#315a50aa');rect(n.x+47,n.y-22,16,23,6,'#e6b96b');ellipse(n.x+55,n.y-28,8,8,'#ba825d');}
+   else if(n.kind==='sell'){booth(n.x,n.y,Object.hasOwn(r,'cafe')?(r.cafe?'#e4a449':'#38b8ac'):'#e78f56',true);}
+   else if(n.kind==='farm'){
+    rect(n.x-32,n.y-24,64,43,9,'#a16c43');for(let j=0;j<3;j++)line([[n.x-25,n.y-15+j*12],[n.x+25,n.y-15+j*12]],'#674936',3);
+    const ready=progress.economy.resort.plots[n.id];if(ready!==undefined){const mature=ready<=progress.economy.resort.clock;for(let j=0;j<6;j++){const x=n.x-22+(j%3)*22,y=n.y-10+Math.floor(j/3)*17;ellipse(x,y,mature?9:5,mature?7:4,'#529e4e');if(mature)ellipse(x+3,y-3,4,4,FARM_ITEMS[n.id]==='lime'?'#d7e854':'#b77a48');}}
+   }
+   else if(n.kind==='staff'){booth(n.x,n.y,'#9b789d',true);}
    else {booth(n.x,n.y,'#7197ae',true);}
    if(n.kind==='harvest'&&now-(progress.economy.harvested[n.id]??-COOLDOWN)<COOLDOWN)ellipse(n.x,n.y-55,7,7,'#ffd77c');
    label(n,selected);
   }
+  const resort=progress.economy.resort,clock=resort.clock+(progress.settings.reducedMotion?0:fraction);
+  const pier={x:690,y:310},colors=['#f1ba6d','#f08c83','#85b9da','#a7d18a'];
+  resort.queue.forEach((g,i)=>{
+   const end={x:565+i*24,y:415-i*4},t=g.ready===g.arrived?1:Math.max(0,Math.min(1,(clock-g.arrived)/(g.ready-g.arrived)));
+   const x=pier.x+(end.x-pier.x)*t,y=pier.y+(end.y-pier.y)*t;person(x,y,colors[g.id%colors.length],t<1?clock*8:0);
+   if(t>=1){ellipse(x,y-48,11,10,'#fff6d8');text(g.item==='juice'?'🍹':g.item==='lime'?'🍋':'🥥',x,y-44,13,'#153f3d');}
+  });
+  for(const g of resort.departures){const t=Math.max(0,Math.min(1,(clock-g.at)/6));person(565+(pier.x-565)*t,415+(pier.y-415)*t,colors[g.id%colors.length],clock*8);}
+  if(resort.staff.includes('cook'))person(430,265,'#fff2c4');
+  if(resort.staff.includes('vendor'))person(500,370,'#54c5b0');
   if(target){ctx.strokeStyle='#fff9cf';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(target.x,target.y,12,6,0,0,Math.PI*2);ctx.stroke();}
   const {x,y}=position;ellipse(x,y+9,15,7,'#154b44aa');line([[x-6,y-5],[x-7,y+7]],'#28495c',7);line([[x+6,y-5],[x+7,y+7]],'#28495c',7);rect(x-12,y-28,24,25,8,'#ffb651');line([[x-11,y-22],[x-17,y-8]],'#d7a47b',5);line([[x+11,y-22],[x+17,y-8]],'#d7a47b',5);ellipse(x,y-35,12,12,'#d8a57e');ellipse(x,y-40,13,7,'#523d31');rect(x-14,y-45,28,5,2,'#f3d996');
  }
