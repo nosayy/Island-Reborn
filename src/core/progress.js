@@ -1,9 +1,9 @@
-import {nextSite,atSite} from './renovation-sites.js';
-import {freshHarbor,openHarbor} from './harbor.js';
-import {freshStory,normalizeStory,claimQuest,claimDelivery,storyPoints} from './story.js';
-import {freshHotel,openHotel} from './hotel.js';
-import {PROJECTS} from './projects.js';
-import {freshEconomy,normalizeEconomy,contractStars,economyAction,economyTick} from './economy.js';
+import {nextSite,atSite} from './renovation-sites.js?v=0.0.11.0';
+import {freshHarbor,openHarbor} from './harbor.js?v=0.0.11.0';
+import {freshStory,normalizeStory,claimQuest,claimDelivery,storyPoints} from './story.js?v=0.0.11.0';
+import {freshHotel,openHotel} from './hotel.js?v=0.0.11.0';
+import {PROJECTS} from './projects.js?v=0.0.11.0';
+import {freshEconomy,normalizeEconomy,contractStars,economyAction,economyTick} from './economy.js?v=0.0.11.0';
 export const SAVE_KEY='island-reborn:progress:v1';
 export function freshProgress(){return {schema:1,revision:0,legacyStars:0,renovations:{},economy:freshEconomy(),story:freshStory(),settings:{reducedMotion:false,graphics:'3d',camera:'third',cameraVersion:1}}}
 export function balance(p){return (p.legacyStars??0)+storyPoints(p.story)+contractStars(p.economy??freshEconomy())-Object.keys(p.renovations).reduce((sum,id)=>sum+(PROJECTS.find(x=>x.id===id)?.cost||0),0)}

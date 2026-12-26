@@ -1,6 +1,6 @@
-import {ACTOR_LIMIT,actorPalette,samplePose} from './actors.js';
-import {cargoSlots,ITEM_ART} from './work-effects.js';
-import {worldPoint} from './projection.js';
+import {ACTOR_LIMIT,actorPalette,samplePose} from './actors.js?v=0.0.11.0';
+import {cargoSlots,ITEM_ART} from './work-effects.js?v=0.0.11.0';
+import {worldPoint} from './projection.js?v=0.0.11.0';
 // All character parts are pooled and batched by shape, including diverse per-instance colors.
 // Rig nodes are lightweight Object3Ds; they never become separate mesh draw calls.
 export function createCharacterPool(T,scene,geometry){

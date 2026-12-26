@@ -1,10 +1,10 @@
-import {PROJECTS} from './core/projects.js';
-import {LocalRepository,ProgressService,balance} from './core/progress.js';
-import {CHARACTERS,QUESTS,DELIVERIES,currentQuest,questInfo,deliveryInfo} from './core/story.js';
-import {RESOURCES} from './core/economy.js';
-import {createAdventure} from './adventure/controller.js';
-import {registerOffline} from './core/offline.js';
-import {createIsland} from './world/island.js';
+import {PROJECTS} from './core/projects.js?v=0.0.11.0';
+import {LocalRepository,ProgressService,balance} from './core/progress.js?v=0.0.11.0';
+import {CHARACTERS,QUESTS,DELIVERIES,currentQuest,questInfo,deliveryInfo} from './core/story.js?v=0.0.11.0';
+import {RESOURCES} from './core/economy.js?v=0.0.11.0';
+import {createAdventure} from './adventure/controller.js?v=0.0.11.0';
+import {registerOffline} from './core/offline.js?v=0.0.11.0';
+import {createIsland} from './world/island.js?v=0.0.11.0';
 const $=id=>document.getElementById(id);
 let storage;try{storage=localStorage}catch{storage={getItem(){throw Error()},setItem(){throw Error()}}}
 const progress=new ProgressService(new LocalRepository(storage));
@@ -61,4 +61,4 @@ $('settings-btn').onclick=()=>{
 };
 adventure=createAdventure({progress,onChange:updateHome,onRenovate:renovate});updateHome();createIsland($('world'),$('render-status')).then(w=>{world=w;world.update(progress.state);});
 
-void registerOffline($('offline-status'));
+void registerOffline($('offline-status'),$('update-game'));

@@ -1,4 +1,4 @@
-const THREE_URL='https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
+const THREE_URL=new URL('../../vendor/three-r180/three.module.js',import.meta.url).href;
 export async function createIsland(container,status){
  let state={},draw=()=>{},dispose=()=>{};
  function fallback(){

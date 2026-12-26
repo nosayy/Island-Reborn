@@ -1,13 +1,13 @@
-import {nextSite} from '../core/renovation-sites.js';
-import {ITEM_ART,pickupPosition} from './work-effects.js';
-import {orbitBy,relativeDirection,cameraPose,INITIAL_YAW,INITIAL_PITCH} from './third-person.js';
-import {obstacles} from './navigation.js';
-import {createSurfaces,surfaceFor} from './surfaces.js';
-import {actorsForArea,actionAnimation} from './actors.js';
-import {createCharacterPool} from './character-rig.js';
-import {nodesFor,COOLDOWN} from '../core/economy.js';
-import {buildWorld,worldSignature} from './world-art.js';
-import {worldPoint,projectPoint,stationMarker,pointerMap,pickMap,VIEW_WIDTH,ELEVATION,cameraView,WIDE_VIEW} from './projection.js';
+import {nextSite} from '../core/renovation-sites.js?v=0.0.11.0';
+import {ITEM_ART,pickupPosition} from './work-effects.js?v=0.0.11.0';
+import {orbitBy,relativeDirection,cameraPose,INITIAL_YAW,INITIAL_PITCH} from './third-person.js?v=0.0.11.0';
+import {obstacles} from './navigation.js?v=0.0.11.0';
+import {createSurfaces,surfaceFor} from './surfaces.js?v=0.0.11.0';
+import {actorsForArea,actionAnimation} from './actors.js?v=0.0.11.0';
+import {createCharacterPool} from './character-rig.js?v=0.0.11.0';
+import {nodesFor,COOLDOWN} from '../core/economy.js?v=0.0.11.0';
+import {buildWorld,worldSignature} from './world-art.js?v=0.0.11.0';
+import {worldPoint,projectPoint,stationMarker,pointerMap,pickMap,VIEW_WIDTH,ELEVATION,cameraView,WIDE_VIEW} from './projection.js?v=0.0.11.0';
 const W=800,H=530;
 function makeGeometry(T){
  const roof=new T.BufferGeometry();
