@@ -4,7 +4,7 @@ import {freshHotel,openHotel} from './hotel.js';
 import {PROJECTS} from './projects.js';
 import {freshEconomy,normalizeEconomy,contractStars,economyAction,economyTick} from './economy.js';
 export const SAVE_KEY='island-reborn:progress:v1';
-export function freshProgress(){return {schema:1,revision:0,legacyStars:0,renovations:{},economy:freshEconomy(),story:freshStory(),settings:{reducedMotion:false}}}
+export function freshProgress(){return {schema:1,revision:0,legacyStars:0,renovations:{},economy:freshEconomy(),story:freshStory(),settings:{reducedMotion:false,graphics:'3d'}}}
 export function balance(p){return (p.legacyStars??0)+storyPoints(p.story)+contractStars(p.economy??freshEconomy())-Object.keys(p.renovations).reduce((sum,id)=>sum+(PROJECTS.find(x=>x.id===id)?.cost||0),0)}
 export function groveAccess(p){
  if(p.economy.grove)return {ok:false,label:'Sad odomknutý'};
@@ -40,7 +40,7 @@ export function normalize(raw){
  if(!Object.hasOwn(p.renovations,'dock'))p.economy.grove=false;
  if(!Object.hasOwn(p.renovations,'grove-lodge'))p.economy.hotel=freshHotel();
  if(!p.economy.hotel.open||p.economy.hotel.stays<3)p.economy.harbor=freshHarbor();
- p.settings.reducedMotion=raw.settings?.reducedMotion===true;return p;
+ p.settings.reducedMotion=raw.settings?.reducedMotion===true;p.settings.graphics=raw.settings?.graphics==='2d'?'2d':'3d';return p;
 }
 // Pure commands form a future server-authoritative boundary. Client saves are not trusted multiplayer state.
 export function applyCommand(p,command){
@@ -58,7 +58,7 @@ export function applyCommand(p,command){
   case 'claim-delivery':if(!claimDelivery(next,command.id))return p;break;
   case 'resort-tick':{const updated=economyTick(next.economy);if(!updated)return p;next.economy=updated;break;}
   case 'economy-action':{const updated=economyAction(next.economy,command);if(!updated)return p;next.economy=updated;break;}
-  case 'settings': next.settings.reducedMotion=command.reducedMotion===true;break;
+  case 'settings': if(typeof command.reducedMotion==='boolean')next.settings.reducedMotion=command.reducedMotion;if(['2d','3d'].includes(command.graphics))next.settings.graphics=command.graphics;break;
   default:return p;
  }
  next.revision++;return next;

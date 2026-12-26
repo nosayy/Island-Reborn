@@ -1,10 +1,10 @@
 // Cache only the static game shell. No user/account data or third-party requests.
-const CACHE='island-reborn-shell-0.0.6.0';
+const CACHE='island-reborn-shell-0.0.7.0';
 const FILES=[
  './','./index.html','./src/ui/styles.css','./src/main.js',
  './src/core/projects.js','./src/core/progress.js',
  './src/core/economy.js','./src/core/resort.js','./src/core/hotel.js','./src/core/harbor.js','./src/core/story.js','./src/core/offline.js',
- './src/adventure/controller.js','./src/adventure/scene.js','./src/world/island.js'
+ './src/adventure/controller.js','./src/adventure/scene.js','./src/adventure/render-mode.js','./src/adventure/scene3d.js','./src/adventure/projection.js','./src/adventure/world-art.js','./src/world/island.js'
 ];
 const BASE=self.registration.scope;
 const allowed=new Set(FILES.map(path=>new URL(path,BASE).href));

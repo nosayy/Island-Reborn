@@ -1,0 +1,51 @@
+// Optional real-browser smoke check. No dependency is required for npm test.
+// Run the game server first, then npm run test:browser with Playwright installed.
+import assert from 'node:assert/strict';
+import {join} from 'node:path';
+import {mkdir} from 'node:fs/promises';
+const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright');
+const base=process.env.GAME_URL||'http://127.0.0.1:8080/';
+const browser=await chromium.launch({
+ headless:true,
+ ...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),
+ args:process.env.SOFTWARE_WEBGL==='1'?['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']:['--enable-unsafe-swiftshader']
+});
+try{
+ const context=await browser.newContext({viewport:{width:430,height:932},deviceScaleFactor:1,hasTouch:true,serviceWorkers:'block'});
+ if(process.env.THREE_LOCAL_DIR)await context.route('https://cdn.jsdelivr.net/npm/three@0.180.0/build/**',async route=>{
+  const name=route.request().url().split('/').pop();if(!['three.module.js','three.core.js'].includes(name)){await route.abort();return;}
+  await route.fulfill({path:join(process.env.THREE_LOCAL_DIR,name),contentType:'text/javascript',headers:{'access-control-allow-origin':'*'}});
+ });
+ const page=await context.newPage(),errors=[];
+ page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+ const wait3D=()=>page.waitForFunction(()=>document.querySelector('#adventure-render-status').textContent==='3D režim',undefined,{timeout:30000});
+ const screenshot=async area=>{if(process.env.SCREENSHOT_DIR){await mkdir(process.env.SCREENSHOT_DIR,{recursive:true});await page.locator('.adventure-stage').screenshot({path:join(process.env.SCREENSHOT_DIR,area+'.png')});}};
+ await page.goto(base,{waitUntil:'domcontentloaded'});await page.locator('#adventure-btn').click();await wait3D();
+ await screenshot('bay');
+ const marker=await page.evaluate(async()=>{
+  const {stationMarker}=await import(new URL('src/adventure/projection.js',document.baseURI));const {NODES}=await import(new URL('src/core/economy.js',document.baseURI));
+  const p=stationMarker(NODES[0]),r=document.querySelector('#adventure-map').getBoundingClientRect();return {x:r.x+p.x/800*r.width,y:r.y+p.y/530*r.height};
+ });
+ await page.touchscreen.tap(marker.x,marker.y);
+ await page.waitForFunction(()=>document.querySelector('#nearby-label').textContent==='Kokosová palma'&&!document.querySelector('#adventure-action').disabled,undefined,{timeout:30000});
+ await page.locator('#adventure-action').click();assert.equal(await page.locator('#inv-coconut').textContent(),'1');
+ await page.locator('#graphics-toggle').click();await page.waitForFunction(()=>document.querySelector('#adventure-render-status').textContent==='2D režim');
+ await page.locator('#graphics-toggle').click();await wait3D();
+ // Isolated fixture: the real complete campaign is tested separately by full-resort.test.js.
+ await page.evaluate(async()=>{
+  const {freshProgress,applyCommand,SAVE_KEY}=await import(new URL('src/core/progress.js',document.baseURI));
+  const {PROJECTS}=await import(new URL('src/core/projects.js',document.baseURI));let p=freshProgress();
+  p.economy.served=129;p.economy.coins=1000;p.economy.upgrade=2;p.economy.inventory.wood=40;
+  for(const project of PROJECTS){if(project.area==='grove'&&!p.economy.grove)p=applyCommand(p,{type:'unlock-grove'});p=applyCommand(p,{type:'renovate',id:project.id,choice:0});}
+  p=applyCommand(p,{type:'unlock-hotel'});p.economy.hotel.stays=3;p=applyCommand(p,{type:'unlock-harbor'});localStorage.setItem(SAVE_KEY,JSON.stringify(p));
+ });
+ await page.reload({waitUntil:'domcontentloaded'});await page.locator('#adventure-btn').click();await wait3D();
+ for(const area of ['grove','lagoon','harbor']){
+  await page.locator('#area-'+area).click();await page.waitForTimeout(500);assert.equal(await page.locator('#adventure-render-status').textContent(),'3D režim');await screenshot(area);
+ }
+ await page.evaluate(()=>document.querySelector('.adventure-webgl').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
+ await page.waitForFunction(()=>document.querySelector('#adventure-render-status').textContent.includes('nedostupné'),undefined,{timeout:10000});
+ assert.equal(await page.locator('.adventure-webgl').count(),0);
+ assert.deepEqual(errors.filter(e=>!/WEBGL_lose_context|context lost|favicon|Failed to load resource/.test(e)),[]);
+ console.log('PASS real Chromium: all 4 scenes, touch harvest, mode switch, context-loss fallback');
+}finally{await browser.close();}
