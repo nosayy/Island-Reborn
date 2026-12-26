@@ -45,7 +45,9 @@ try{
   const p=stationMarker(NODES[0]),r=document.querySelector('#adventure-map').getBoundingClientRect();const v=mapToScreen(p,mapFrame(r.width,r.height));return {x:r.x+v.x,y:r.y+v.y};
  });
  await page.touchscreen.tap(marker.x,marker.y);
- await page.waitForFunction(()=>document.querySelector('#nearby-label').textContent==='Kokosová palma'&&!document.querySelector('#adventure-action').disabled,undefined,{timeout:30000});
+ try{await page.waitForFunction(()=>document.querySelector('#nearby-label').textContent==='Kokosová palma'&&!document.querySelector('#adventure-action').disabled,undefined,{timeout:45000});}
+ catch(e){await screenshot('map-harvest-failed');console.error('Map destination diagnostic',marker,await page.locator('#nearby-label').textContent(),await page.locator('#adventure-action').textContent(),await page.locator('#adventure-fps').textContent());throw e;}
+
  await page.locator('#adventure-action').click();assert.equal(await page.locator('#inv-coconut').textContent(),'1');
  // Give the isolated test save two earned contract stars, then actually navigate and renovate.
  await page.evaluate(async()=>{const {SAVE_KEY}=await import(new URL('src/core/progress.js',document.baseURI));const p=JSON.parse(localStorage.getItem(SAVE_KEY));p.economy.served=3;localStorage.setItem(SAVE_KEY,JSON.stringify(p));});

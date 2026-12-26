@@ -1,5 +1,5 @@
 // Versioned game assets avoid mixing a newer HTML release with an older worker.
-const VERSION='0.0.13.0';
+const VERSION='0.0.13.1';
 const CACHE='island-reborn-shell-'+VERSION;
 const FILES=[
  './','./index.html',

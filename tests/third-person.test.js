@@ -50,3 +50,16 @@ test('fullscreen map uses consistent aspect ratio and reversible markers in port
   const marker=stationMarker({x:200,y:185}),p=screenToMap(mapToScreen(marker,frame),frame);assert.ok(Math.hypot(p.x-marker.x,p.y-marker.y)<1e-8);
  }
 });
+
+test('tap approach remains closest to the selected station even when stopping within three map units',async()=>{
+ const {freshProgress}=await import('../src/core/progress.js');
+ const {obstacles,walkable,planPath,walkStep}=await import('../src/adventure/navigation.js');
+ const {NODES,nearby}=await import('../src/core/economy.js');
+ const b=obstacles('bay',freshProgress()),target=NODES[0];
+ for(let x=290;x<400;x+=3)for(let y=350;y<470;y+=3){
+  let p={x,y};if(!walkable(p,b)||nearby(p)?.id!=='upgrade')continue;
+  const route=planPath(p,target,b,true);assert.ok(route.length);
+  for(let i=0;i<1000&&route.length;i++){if(Math.hypot(p.x-route[0].x,p.y-route[0].y)<3)route.shift();else p=walkStep(p,route[0],8.5,b);}
+  assert.equal(nearby(p)?.id,target.id,'wrong station from '+x+','+y);
+ }
+});

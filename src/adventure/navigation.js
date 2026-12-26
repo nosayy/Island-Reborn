@@ -1,4 +1,4 @@
-import {nodesFor,isLand,REACH} from '../core/economy.js?v=0.0.13.0';
+import {nodesFor,isLand,REACH} from '../core/economy.js?v=0.0.13.1';
 const RADIUS=5,GRID=18;
 export function obstacles(area,progress){
  const list=nodesFor(area).map(n=>({x:n.x,y:n.y,rx:n.kind==='harvest'?n.item==='wood'?17:12:n.kind==='farm'?29:n.kind==='fish'?18:28,ry:n.kind==='farm'?22:n.kind==='harvest'?13:23}));
@@ -26,7 +26,7 @@ export function approachPoint(start,target,blocks,station=false){
  if(walkable(target,blocks))return target;
  if(!station)return null;
  const candidates=[];
- for(const dist of [38,47,56])for(let i=0;i<16;i++){const a=i*Math.PI/8,p={x:target.x+Math.cos(a)*dist,y:target.y+Math.sin(a)*dist};if(dist<REACH&&walkable(p,blocks)&&!blocks.some(b=>!(b.x===target.x&&b.y===target.y)&&Math.hypot(p.x-b.x,p.y-b.y)<dist))candidates.push(p);}
+ for(const dist of [38,47,56])for(let i=0;i<16;i++){const a=i*Math.PI/8,p={x:target.x+Math.cos(a)*dist,y:target.y+Math.sin(a)*dist};if(dist<REACH&&walkable(p,blocks)&&!blocks.some(b=>!(b.x===target.x&&b.y===target.y)&&Math.hypot(p.x-b.x,p.y-b.y)<dist+6))candidates.push(p);}
  return candidates.sort((a,b)=>Math.hypot(start.x-a.x,start.y-a.y)-Math.hypot(start.x-b.x,start.y-b.y))[0]||null;
 }
 export function planPath(start,target,blocks,station=false){

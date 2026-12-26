@@ -1,6 +1,6 @@
 # Island Reborn
 
-Original mobile-first tropical island restoration game. Version 0.0.13.0 uses an edge-to-edge portrait-only 3D mobile game interface, not a finished release.
+Original mobile-first tropical island restoration game. Version 0.0.13.1 uses an edge-to-edge portrait-only 3D mobile game interface, not a finished release.
 
 ## Run
 No bundler or paid service required. Serve this folder via Acode, GitHub Pages or `python3 -m http.server 8080`. Open the URL in a browser. `npm test` runs the built-in Node tests (Node 20+).
@@ -72,3 +72,5 @@ More resort areas, production chains, original art assets, island navigation, st
 ### 0.0.13.0 – iba na výšku
 
 - In landscape an orientation notice replaces the playable scene, pauses input and simulation and skips rendering. Returning to portrait resumes the same game state. Supported browsers may lock orientation when the user enters fullscreen. No separate landscape HUD is maintained.
+
+- 0.0.13.1 adds a safe margin between station approach points and neighboring stations; regression test covers routes from the upgrade station to the coconut palm.

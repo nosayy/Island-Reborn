@@ -1,5 +1,5 @@
-import {createScene} from './scene.js?v=0.0.13.0';
-import {createScene3D} from './scene3d.js?v=0.0.13.0';
+import {createScene} from './scene.js?v=0.0.13.1';
+import {createScene3D} from './scene3d.js?v=0.0.13.1';
 const THREE_URL=new URL('../../vendor/three-r180/three.module.js',import.meta.url).href;
 // No second animation loop: only the existing exploration controller drives either renderer.
 export function createRenderMode(canvas,status,{loadThree=()=>import(THREE_URL),create3D=createScene3D}={}){

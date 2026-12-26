@@ -1,10 +1,10 @@
-import {PROJECTS} from './core/projects.js?v=0.0.13.0';
-import {LocalRepository,ProgressService,balance} from './core/progress.js?v=0.0.13.0';
-import {CHARACTERS,QUESTS,DELIVERIES,currentQuest,questInfo,deliveryInfo} from './core/story.js?v=0.0.13.0';
-import {RESOURCES} from './core/economy.js?v=0.0.13.0';
-import {createAdventure} from './adventure/controller.js?v=0.0.13.0';
-import {registerOffline} from './core/offline.js?v=0.0.13.0';
-import {createIsland} from './world/island.js?v=0.0.13.0';
+import {PROJECTS} from './core/projects.js?v=0.0.13.1';
+import {LocalRepository,ProgressService,balance} from './core/progress.js?v=0.0.13.1';
+import {CHARACTERS,QUESTS,DELIVERIES,currentQuest,questInfo,deliveryInfo} from './core/story.js?v=0.0.13.1';
+import {RESOURCES} from './core/economy.js?v=0.0.13.1';
+import {createAdventure} from './adventure/controller.js?v=0.0.13.1';
+import {registerOffline} from './core/offline.js?v=0.0.13.1';
+import {createIsland} from './world/island.js?v=0.0.13.1';
 const $=id=>document.getElementById(id);
 let storage;try{storage=localStorage}catch{storage={getItem(){throw Error()},setItem(){throw Error()}}}
 const progress=new ProgressService(new LocalRepository(storage));
