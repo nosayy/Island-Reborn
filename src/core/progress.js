@@ -1,3 +1,4 @@
+import {freshHarbor,openHarbor} from './harbor.js';
 import {freshStory,normalizeStory,claimQuest,claimDelivery,storyPoints} from './story.js';
 import {freshHotel,openHotel} from './hotel.js';
 import {PROJECTS} from './projects.js';
@@ -14,6 +15,12 @@ export function hotelAccess(p){
  if(p.economy.hotel.open)return {ok:false,label:'Lagúna otvorená'};
  if(!Object.hasOwn(p.renovations,'grove-lodge'))return {ok:false,label:'Najprv dokonči renovácie sadu'};
  return {ok:p.economy.served>=25&&p.economy.coins>=80&&p.economy.inventory.wood>=10,free:false,label:'Otvoriť hotel · 25 hostí, 80 mincí, 10 dreva'};
+}
+export function harborAccess(p){
+ const e=p.economy;
+ if(e.harbor.open)return {ok:false,label:'Prístav otvorený'};
+ if(!e.hotel.open)return {ok:false,label:'Najprv otvor hotel v lagúne'};
+ return {ok:e.hotel.stays>=3&&e.coins>=120&&e.inventory.wood>=8,label:'Otvoriť prístav · 3 pobyty, 120 mincí, 8 dreva'};
 }
 export function normalize(raw){
  if(!raw||raw.schema!==1)return freshProgress();
@@ -32,6 +39,7 @@ export function normalize(raw){
  }
  if(!Object.hasOwn(p.renovations,'dock'))p.economy.grove=false;
  if(!Object.hasOwn(p.renovations,'grove-lodge'))p.economy.hotel=freshHotel();
+ if(!p.economy.hotel.open||p.economy.hotel.stays<3)p.economy.harbor=freshHarbor();
  p.settings.reducedMotion=raw.settings?.reducedMotion===true;return p;
 }
 // Pure commands form a future server-authoritative boundary. Client saves are not trusted multiplayer state.
@@ -45,6 +53,7 @@ export function applyCommand(p,command){
   }
   case 'unlock-grove':{const access=groveAccess(next);if(!access.ok)return p;next.economy.coins-=40;next.economy.inventory.wood-=6;next.economy.grove=true;break;}
   case 'unlock-hotel':{const access=hotelAccess(next);if(!access.ok)return p;next.economy.coins-=80;next.economy.inventory.wood-=10;if(!openHotel(next.economy))return p;break;}
+  case 'unlock-harbor':{if(!harborAccess(next).ok)return p;next.economy.coins-=120;next.economy.inventory.wood-=8;if(!openHarbor(next.economy))return p;break;}
   case 'claim-quest':if(!claimQuest(next,command.id))return p;break;
   case 'claim-delivery':if(!claimDelivery(next,command.id))return p;break;
   case 'resort-tick':{const updated=economyTick(next.economy);if(!updated)return p;next.economy=updated;break;}

@@ -1,15 +1,17 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {freshProgress,applyCommand,normalize,groveAccess,hotelAccess,balance} from '../src/core/progress.js';
+import {freshProgress,applyCommand,normalize,groveAccess,hotelAccess,harborAccess,balance} from '../src/core/progress.js';
 import {PROJECTS} from '../src/core/projects.js';
-import {NODES,GROVE_NODES} from '../src/core/economy.js';
+import {NODES,GROVE_NODES,LAGOON_NODES,HARBOR_NODES} from '../src/core/economy.js';
+import {STAY_TIME,CLEAN_TIME} from '../src/core/hotel.js';
+import {FISH_TIME,SMOKE_TIME,VOYAGE_TIME} from '../src/core/harbor.js';
 import {currentQuest,questInfo,DELIVERIES,deliveryInfo} from '../src/core/story.js';
 import {readFileSync,existsSync} from 'node:fs';
 
-test('new player can unlock the grove and hotel through actual resource transactions alone',()=>{
+test('new player progresses from the bay to hotel and harbor through actual resource transactions',()=>{
  let p=freshProgress(),now=10000;
  const run=command=>{const next=applyCommand(p,command);assert.notEqual(next,p,JSON.stringify(command));p=next;};
- function station(id,area='bay'){const n=(area==='grove'?GROVE_NODES:NODES).find(x=>x.id===id);now+=4000;run({type:'economy-action',nodeId:id,area,position:{x:n.x,y:n.y},now});}
+ function station(id,area='bay'){const n=({bay:NODES,grove:GROVE_NODES,lagoon:LAGOON_NODES,harbor:HARBOR_NODES}[area]).find(x=>x.id===id);now+=4000;run({type:'economy-action',nodeId:id,area,position:{x:n.x,y:n.y},now});}
  function ensure(item,count=1){
   const inv=()=>p.economy.inventory[item];
   while(inv()<count){
@@ -44,7 +46,18 @@ test('new player can unlock the grove and hotel through actual resource transact
   ensure(p.economy.resort.queue[0].item);station('market');advanceDevelopment();
  }
  assert.ok(p.economy.hotel.open);assert.ok(p.economy.grove);assert.equal(p.legacyStars,0);assert.equal(Object.keys(p.renovations).length,8);assert.ok(p.economy.served<70);assert.deepEqual(normalize(p),p);
- console.log('Hotel unlocked after',p.economy.served,'market guests with story/delivery bonuses.');
+ const guests=p.economy.served;
+ const wait=n=>{for(let i=0;i<n;i++)run({type:'resort-tick'});};
+ for(let i=0;i<3;i++){
+  while(!p.economy.hotel.queue.length)wait(1);
+  ensure(p.economy.hotel.queue[0].item);station('lagoon-reception','lagoon');wait(STAY_TIME);station('lagoon-reception','lagoon');station('lagoon-housekeeping','lagoon');wait(CLEAN_TIME);
+ }
+ ensure('wood',8);
+ while(p.economy.coins<120){while(!p.economy.resort.queue.length||p.economy.resort.queue[0].ready>p.economy.resort.clock)wait(1);ensure(p.economy.resort.queue[0].item);station('market');}
+ assert.ok(harborAccess(p).ok);run({type:'unlock-harbor'});assert.equal(p.economy.hotel.stays,3);
+ station('harbor-fish','harbor');wait(FISH_TIME);station('harbor-fish','harbor');ensure('wood');station('harbor-smoke','harbor');wait(SMOKE_TIME);station('harbor-smoke','harbor');ensure('juice',2);station('harbor-cargo','harbor');wait(VOYAGE_TIME);station('harbor-cargo','harbor');
+ assert.equal(p.economy.harbor.fulfilled,1);assert.equal(p.economy.harbor.revenue,58);assert.deepEqual(normalize(p),p);
+ console.log('Hotel unlocked after',guests,'market guests; first sea delivery completed after',p.economy.hotel.stays,'hotel stays.');
 });
 test('retired game mode is absent from live HTML, source entry, service worker, and file tree',()=>{
  const root=new URL('../',import.meta.url);

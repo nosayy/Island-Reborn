@@ -1,6 +1,7 @@
+import {freshHarbor,normalizeHarbor,harborInfo,harborAction} from './harbor.js';
 import {freshHotel,normalizeHotel,hotelInfo,hotelAction,stepHotel} from './hotel.js';
 import {freshResort,normalizeResort,saleInfo,serveGuest,farmInfo,farmAction,staffInfo,hireStaff,stepResort} from './resort.js';
-export const RESOURCES={coconut:'Kokos',lime:'Limeta',wood:'Drevo',juice:'Tropický nápoj',mango:'Mango',salad:'Ovocný šalát',smoothie:'Mangové smoothie'};
+export const RESOURCES={coconut:'Kokos',lime:'Limeta',wood:'Drevo',juice:'Tropický nápoj',mango:'Mango',salad:'Ovocný šalát',smoothie:'Mangové smoothie',fish:'Ryba',smokedFish:'Údená ryba'};
 export const NODES=[
  {id:'palm-west',kind:'harvest',item:'coconut',x:200,y:185,label:'Kokosová palma'},
  {id:'palm-east',kind:'harvest',item:'coconut',x:600,y:125,label:'Kokosová palma'},
@@ -29,7 +30,14 @@ export const LAGOON_NODES=[
  {id:'lagoon-upgrade',kind:'hotel-upgrade',x:570,y:340,label:'Rozšírenie hotela'},
  {id:'lagoon-wood',kind:'harvest',item:'wood',x:180,y:170,label:'Drevo'}
 ];
-export const nodesFor=area=>area==='lagoon'?LAGOON_NODES:area==='grove'?GROVE_NODES:NODES;
+export const HARBOR_NODES=[
+ {id:'harbor-fish',kind:'fish',x:170,y:265,label:'Rybárske mólo'},
+ {id:'harbor-smoke',kind:'smoke',x:350,y:150,label:'Udiareň'},
+ {id:'harbor-cargo',kind:'cargo',x:555,y:265,label:'Náklad · Teo'},
+ {id:'harbor-upgrade',kind:'harbor-upgrade',x:410,y:385,label:'Lodenica'},
+ {id:'harbor-wood',kind:'harvest',item:'wood',x:620,y:365,label:'Drevo'}
+];
+export const nodesFor=area=>area==='harbor'?HARBOR_NODES:area==='lagoon'?LAGOON_NODES:area==='grove'?GROVE_NODES:NODES;
 export const RECIPES={salad:{mango:1,coconut:1},smoothie:{mango:1,lime:1}};
 export const CONTRACT_GOALS=[1,3,6,10,15,21,28,36,45,55,66,78,84,91,99,108,118,129];
 export const COOLDOWN=3500;
@@ -44,12 +52,12 @@ export function stepPosition(p,target,distance){
 }
 export function nearby(position,area='bay'){return nodesFor(area).filter(n=>Math.hypot(n.x-position.x,n.y-position.y)<=REACH).sort((a,b)=>Math.hypot(a.x-position.x,a.y-position.y)-Math.hypot(b.x-position.x,b.y-position.y))[0]||null;}
 const uint=(n,max)=>Number.isSafeInteger(n)&&n>=0?Math.min(n,max):0;
-export function freshEconomy(){return {inventory:{coconut:0,lime:0,wood:0,juice:0,mango:0,salad:0,smoothie:0},grove:false,coins:0,served:0,upgrade:0,harvested:{},resort:freshResort(),hotel:freshHotel()}}
+export function freshEconomy(){return {inventory:{coconut:0,lime:0,wood:0,juice:0,mango:0,salad:0,smoothie:0,fish:0,smokedFish:0},grove:false,coins:0,served:0,upgrade:0,harvested:{},resort:freshResort(),hotel:freshHotel(),harbor:freshHarbor()}}
 export function normalizeEconomy(raw){
  const e=freshEconomy();e.grove=raw?.grove===true;e.upgrade=uint(raw?.upgrade,2);e.coins=uint(raw?.coins,100000000);e.served=uint(raw?.served,100000000);
  for(const item of Object.keys(e.inventory))e.inventory[item]=uint(raw?.inventory?.[item],capacity(e));
- for(const n of [...NODES,...GROVE_NODES,...LAGOON_NODES].filter(n=>n.kind==='harvest')){const t=raw?.harvested?.[n.id];if(Number.isSafeInteger(t)&&t>=0)e.harvested[n.id]=t;}
- e.resort=normalizeResort(raw?.resort);e.hotel=normalizeHotel(raw?.hotel,e.resort.clock);return e;
+ for(const n of [...NODES,...GROVE_NODES,...LAGOON_NODES,...HARBOR_NODES].filter(n=>n.kind==='harvest')){const t=raw?.harvested?.[n.id];if(Number.isSafeInteger(t)&&t>=0)e.harvested[n.id]=t;}
+ e.resort=normalizeResort(raw?.resort);e.hotel=normalizeHotel(raw?.hotel,e.resort.clock);e.harbor=e.hotel.open?normalizeHarbor(raw?.harbor,e.resort.clock):freshHarbor();return e;
 }
 export function capacity(e){return 20+e.upgrade*10}
 export function contractStars(e){return CONTRACT_GOALS.filter(goal=>e.served>=goal).length}
@@ -71,13 +79,14 @@ export function actionInfo(e,node,now){
   case 'farm':return farmInfo(e,node.id,capacity(e));
   case 'staff':return staffInfo(e);
   case 'reception':case 'housekeeping':case 'hotel-upgrade':return hotelInfo(e,node.kind);
+  case 'fish':case 'smoke':case 'cargo':case 'harbor-upgrade':return harborInfo(e,node.kind,capacity(e));
   case 'upgrade':{const c=upgradeCost(e);return c?{ok:e.coins>=c.coins&&inv.wood>=c.wood,label:'Vylepšiť · '+c.coins+' mincí + '+c.wood+' drevo'}:{ok:false,label:'Maximálne vylepšenie'};}
   default:return {ok:false,label:'Nedostupné'};
  }
 }
 // The command boundary checks proximity and resources. Online authority must supply verified position and clock.
 export function economyAction(previous,command){
- const area=command.area??'bay';if(!['bay','grove','lagoon'].includes(area)||area==='grove'&&!previous.grove||area==='lagoon'&&!previous.hotel?.open)return null;
+ const area=command.area??'bay';if(!['bay','grove','lagoon','harbor'].includes(area)||area==='grove'&&!previous.grove||area==='lagoon'&&!previous.hotel?.open||area==='harbor'&&!previous.harbor?.open)return null;
  const node=nodesFor(area).find(n=>n.id===command.nodeId),pos=command.position,now=command.now;
  if(!node||!pos||!isLand(pos.x,pos.y)||Math.hypot(pos.x-node.x,pos.y-node.y)>REACH||!Number.isSafeInteger(now)||now<0)return null;
  const e=normalizeEconomy(previous);
@@ -90,6 +99,7 @@ export function economyAction(previous,command){
   case 'farm':if(!farmAction(e,node.id,capacity(e)))return null;break;
   case 'staff':if(!hireStaff(e))return null;break;
   case 'reception':case 'housekeeping':case 'hotel-upgrade':if(!hotelAction(e,node.kind))return null;break;
+  case 'fish':case 'smoke':case 'cargo':case 'harbor-upgrade':if(!harborAction(e,node.kind,capacity(e)))return null;break;
   case 'upgrade':{const cost=upgradeCost(e);e.coins-=cost.coins;e.inventory.wood-=cost.wood;e.upgrade++;break;}
  }
  return e;

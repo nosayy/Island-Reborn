@@ -36,6 +36,12 @@ test('adventure controller mounts, follows a map destination, harvests and stops
   events.get('adventure-map:pointerdown')({clientX:405,clientY:220,isPrimary:true});
   for(let i=0;i<30;i++){t+=50;const pending=[...frames];frames.clear();for(const [,fn] of pending)fn(t);}
   assert.equal(nodes.get('nearby-label').textContent,'Recepcia · Ari');nodes.get('adventure-action').onclick();assert.equal(service.state.economy.hotel.rooms[0].state,'occupied');assert.equal(service.state.economy.inventory.juice,0);
+  service.state.economy.hotel.stays=3;service.state.economy.coins=120;service.state.economy.inventory.wood=8;
+  game.refresh();assert.equal(nodes.get('area-harbor').disabled,false);nodes.get('area-harbor').onclick();
+  assert.equal(nodes.get('area-title').textContent,'Prístav');assert.equal(nodes.get('harbor-panel').hidden,false);assert.equal(nodes.get('guest-panel').hidden,true);
+  events.get('adventure-map:pointerdown')({clientX:170,clientY:265,isPrimary:true});
+  for(let i=0;i<50;i++){t+=50;const pending=[...frames];frames.clear();for(const [,fn] of pending)fn(t);}
+  assert.equal(nodes.get('nearby-label').textContent,'Rybárske mólo');nodes.get('adventure-action').onclick();assert.ok(service.state.economy.harbor.fishUntil>service.state.economy.resort.clock);
   game.close();assert.equal(frames.size,0);
  }finally{for(const [k,v] of Object.entries(original)){if(v===undefined)delete globalThis[k];else globalThis[k]=v;}}
 });

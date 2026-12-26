@@ -17,20 +17,25 @@
 <section id="adventure" class="screen adventure" hidden>
  <div class="section-head"><button class="secondary small" id="adventure-back">← Ostrov</button><h2 id="area-title">Zátoka</h2><span class="coin-badge">● <b id="coins">0</b></span></div>
  <div class="adventure-stats"><span>Hostia <b id="served">0</b></span><span>Vylepšenie <b id="upgrade-level">0/2</b></span><span>Kapacita <b id="capacity">20</b></span></div>
- <div class="area-nav"><button class="secondary small" id="area-bay">Zátoka</button><button class="secondary small" id="area-grove">Mangový sad</button><button class="secondary small" id="area-lagoon">Lagúna</button></div><p id="area-status" class="area-status"></p><p id="hotel-access" class="area-status"></p>
+ <div class="area-nav"><button class="secondary small" id="area-bay">Zátoka</button><button class="secondary small" id="area-grove">Mangový sad</button><button class="secondary small" id="area-lagoon">Lagúna</button><button class="secondary small" id="area-harbor">Prístav</button></div><p id="area-status" class="area-status"></p><p id="hotel-access" class="area-status"></p><p id="harbor-access" class="area-status"></p>
  <canvas id="adventure-map" aria-label="Mapa zátoky; pohyb dotykom, šípkami alebo WASD"></canvas>
- <div class="adventure-inventory" aria-label="Inventár"><div>🥥 <b id="inv-coconut">0</b><small>Kokos</small></div><div>🍋 <b id="inv-lime">0</b><small>Limeta</small></div><div>🪵 <b id="inv-wood">0</b><small>Drevo</small></div><div>🍹 <b id="inv-juice">0</b><small>Nápoj</small></div><div>🥭 <b id="inv-mango">0</b><small>Mango</small></div><div>🥗 <b id="inv-salad">0</b><small>Šalát</small></div><div>🥤 <b id="inv-smoothie">0</b><small>Smoothie</small></div></div>
+ <div class="adventure-controls"><div class="dpad" aria-label="Pohyb"><button data-direction="ArrowUp" aria-label="Hore">↑</button><button data-direction="ArrowLeft" aria-label="Vľavo">←</button><button data-direction="ArrowDown" aria-label="Dole">↓</button><button data-direction="ArrowRight" aria-label="Vpravo">→</button></div><div class="interaction"><p id="nearby-label"></p><button class="primary" id="adventure-action">Priblíž sa k stanovisku</button></div></div>
+ <div class="adventure-inventory" aria-label="Inventár"><div>🥥 <b id="inv-coconut">0</b><small>Kokos</small></div><div>🍋 <b id="inv-lime">0</b><small>Limeta</small></div><div>🪵 <b id="inv-wood">0</b><small>Drevo</small></div><div>🍹 <b id="inv-juice">0</b><small>Nápoj</small></div><div>🥭 <b id="inv-mango">0</b><small>Mango</small></div><div>🥗 <b id="inv-salad">0</b><small>Šalát</small></div><div>🥤 <b id="inv-smoothie">0</b><small>Smoothie</small></div><div id="fish-inventory" hidden>🐟 <b id="inv-fish">0</b><small>Ryby</small></div><div id="smoke-inventory" hidden>🐟 <b id="inv-smokedFish">0</b><small>Údené ryby</small></div></div>
  <div class="guest-panel" id="guest-panel"><div><strong id="guest-order">Čakáme na turistov</strong><small>Rad <b id="guest-queue">0/4</b></small></div><div><small>Zamestnanci</small><strong id="staff-count">0/2</strong></div></div>
  <section id="hotel-panel" class="hotel-panel" hidden>
  <div class="section-head"><h2>Hotel Lagúna</h2><span>Izby <b id="hotel-rooms">2</b>/4</span></div>
  <div class="hotel-summary"><span>Rezervácie <b id="hotel-bookings">0</b></span><span>Pobyty <b id="hotel-stays">0</b></span><span>Príjem <b id="hotel-revenue">0</b></span></div>
  <p id="hotel-order"></p><div id="hotel-room-status" class="hotel-room-status"></div>
  </section>
- <div class="adventure-controls"><div class="dpad" aria-label="Pohyb"><button data-direction="ArrowUp" aria-label="Hore">↑</button><button data-direction="ArrowLeft" aria-label="Vľavo">←</button><button data-direction="ArrowDown" aria-label="Dole">↓</button><button data-direction="ArrowRight" aria-label="Vpravo">→</button></div><div class="interaction"><p id="nearby-label"></p><button class="primary" id="adventure-action">Priblíž sa k stanovisku</button></div></div>
+ <section id="harbor-panel" class="hotel-panel" hidden>
+ <div class="section-head"><h2>Obchodné plavby</h2><span>Lode <b id="cargo-boats">1</b></span></div>
+ <div class="hotel-summary"><span>Dodávky <b id="cargo-completed">0</b></span><span>Príjem <b id="cargo-revenue">0</b></span></div>
+ <p><strong id="cargo-order"></strong></p><p id="cargo-needs"></p><p id="cargo-status"></p><p id="cargo-voyages"></p>
+ </section>
  <p id="adventure-feedback" role="status">Zbieraj kokos a limetu, priprav nápoj a obslúž hosťa.</p>
  <div class="contract"><strong>Objednávky zátoky</strong><span id="contract"></span></div><button class="secondary journal-inline" id="journal-adventure">Denník a dodávky</button>
 </section>
 <dialog id="modal"><div id="modal-body"></div><button class="secondary" id="modal-close">Zavrieť</button></dialog>
-<footer><span>Island Reborn • 0.0.5.0</span><span id="save-status" role="status"></span></footer><p id="offline-status" class="offline-status" role="status"></p>
+<footer><span>Island Reborn • 0.0.6.0</span><span id="save-status" role="status"></span></footer><p id="offline-status" class="offline-status" role="status"></p>
 </main><script type="module" src="src/main.js"></script>
 </body></html>

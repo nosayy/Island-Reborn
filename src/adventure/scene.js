@@ -22,7 +22,20 @@ export function createScene(canvas){
   const sea=ctx.createLinearGradient(0,0,W,H);sea.addColorStop(0,'#1dbfc3');sea.addColorStop(1,'#167f9d');ctx.fillStyle=sea;ctx.fillRect(0,0,W,H);
   for(let i=0;i<12;i++){const x=(i*83+(progress.settings.reducedMotion?0:now/150))%W,y=(i*79)%H;line([[x,y],[x+16,y-3],[x+31,y]],'#d4fff344',3);}
   ellipse(400,266,377,249,'#73dfd0');ellipse(400,266,345,225,progress.renovations.beach===1?'#efba9c':'#f0d39a');ellipse(400,239,286,179,'#78b96a');ellipse(395,250,258,150,'#8dc77b');
-  if(area==='lagoon'){
+  if(area==='harbor'){
+   ellipse(400,248,283,175,'#c5c58d');ellipse(400,254,248,145,'#e5cda0');
+   line([[170,265],[350,150],[555,265],[410,385]],'#b69b75',20);
+   for(const [x,y] of [[115,180],[700,250],[305,85],[510,85],[165,410],[660,150]])palm(x,y);
+   for(const [x,y,w] of [[65,252,120],[550,252,210]]){
+    rect(x,y,w,42,3,'#9b7955');for(let j=0;j<w/12;j++)line([[x+j*12,y],[x+j*12,y+42]],'#654a32',2);
+   }
+   const h=progress.economy.harbor,clock=progress.economy.resort.clock;
+   for(const b of h.boats){
+    const moving=b.job!==null&&b.until>clock;const f=moving?Math.max(0,Math.min(1,(b.until-clock)/32)):0;
+    const x=moving?775-60*Math.sin(f*Math.PI):660,y=310+(b.id-1)*52+(moving?25*Math.sin(f*Math.PI):0);
+    ellipse(x,y,45,19,'#2c6570');rect(x-34,y-12,68,24,10,'#b67748');rect(x-20,y-25,30,22,4,'#f9e3ac');rect(x-16,y-22,22,9,3,'#4289a3');for(let j=0;j<2;j++)rect(x+13+j*10,y-8,9,15,2,'#d7ad71');text(moving?'Na mori':b.job!==null?'Platba':'Loď '+b.id,x,y+30,14,'#153f3d');
+   }
+  }else if(area==='lagoon'){
    ellipse(400,248,283,175,'#a2c385');ellipse(400,252,239,142,'#e8d2a0');
    line([[390,370],[405,220],[570,340]],'#d7b87f',20);line([[230,340],[405,220]],'#d7b87f',18);
    for(const [x,y] of [[115,255],[700,250],[305,85],[510,85],[165,260],[660,200]])palm(x,y);
@@ -60,6 +73,10 @@ export function createScene(canvas){
     rect(n.x-32,n.y-24,64,43,9,'#a16c43');for(let j=0;j<3;j++)line([[n.x-25,n.y-15+j*12],[n.x+25,n.y-15+j*12]],'#674936',3);
     const ready=progress.economy.resort.plots[n.id];if(ready!==undefined){const mature=ready<=progress.economy.resort.clock;for(let j=0;j<6;j++){const x=n.x-22+(j%3)*22,y=n.y-10+Math.floor(j/3)*17;ellipse(x,y,mature?9:5,mature?7:4,'#529e4e');if(mature)ellipse(x+3,y-3,4,4,FARM_ITEMS[n.id]==='lime'?'#d7e854':'#b77a48');}}
    }
+   else if(n.kind==='fish'){ellipse(n.x,n.y-9,28,12,'#50a9b5');line([[n.x-25,n.y-2],[n.x+22,n.y-16]],'#845c3c',4);ellipse(n.x+21,n.y-18,5,5,'#ffb651');}
+   else if(n.kind==='smoke'){booth(n.x,n.y,'#a76a48',true);rect(n.x+23,n.y-66,12,25,3,'#6e6760');if(progress.economy.harbor.smokeUntil!==null)for(let j=0;j<3;j++)ellipse(n.x+30+j*5,n.y-72-j*7,8,7,'#eee0ccaa');}
+   else if(n.kind==='cargo'){booth(n.x,n.y,'#5aa3a3',true);person(n.x-32,n.y-2,'#70b5ad');for(let j=0;j<3;j++)rect(n.x+20+j*12,n.y-5,13,13,2,'#aa784b');}
+   else if(n.kind==='harbor-upgrade'){booth(n.x,n.y,'#547d9e',true);}
    else if(n.kind==='reception'){booth(n.x,n.y,'#6fb9bc',true);person(n.x-32,n.y-2,'#92a8d7');}
    else if(n.kind==='housekeeping'){booth(n.x,n.y,'#a2bb91',true);}
    else if(n.kind==='hotel-upgrade'){booth(n.x,n.y,'#b7a08a',true);}

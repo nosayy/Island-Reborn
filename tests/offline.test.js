@@ -5,7 +5,7 @@ import vm from 'node:vm';
 test('offline shell precaches all local module imports and ignores out-of-scope requests',async()=>{
  const code=readFileSync(new URL('../sw.js',import.meta.url),'utf8'),handlers={},files=[],deleted=[];const scope='https://example.test/Island-Reborn/';
  const cache={addAll:async reqs=>files.push(...reqs.map(r=>r.url)),match:async()=>new Response('cached'),put:async()=>{}};
- const sandbox={URL,Request,Response,Set,Promise,caches:{open:async()=>cache,keys:async()=>['island-reborn-shell-old','unrelated','island-reborn-shell-0.0.5.0'],delete:async k=>deleted.push(k)},self:{registration:{scope},clients:{claim:async()=>{}},addEventListener:(type,fn)=>handlers[type]=fn},fetch:async()=>{throw Error('offline')}};
+ const sandbox={URL,Request,Response,Set,Promise,caches:{open:async()=>cache,keys:async()=>['island-reborn-shell-old','unrelated','island-reborn-shell-0.0.6.0'],delete:async k=>deleted.push(k)},self:{registration:{scope},clients:{claim:async()=>{}},addEventListener:(type,fn)=>handlers[type]=fn},fetch:async()=>{throw Error('offline')}};
  vm.runInNewContext(code,sandbox);let result;
  handlers.install({waitUntil:p=>result=p});await result;
  for(const url of files){const path=url.slice(scope.length);if(path)assert.ok(existsSync(new URL('../'+path,import.meta.url)),path);}
