@@ -42,7 +42,10 @@ function collapse(board,w,types,rng){
 export class MatchGame {
  constructor(level,attempt=0){
   this.level=level;this.rng=randomGenerator(level.seed+attempt*1543);this.board=createBoard(level.size,level.types,this.rng);
-  this.moves=level.moves;this.remaining={...level.goals};this.score=0;this.status='playing';
+  this.sand=Array(level.size**2).fill(0);this.waves=Array(level.size**2).fill(false);
+  for(const i of level.reef?.sand??[])this.sand[i]=level.reef.double?2:1;
+  for(const i of level.reef?.waves??[])this.waves[i]=true;
+  this.moves=level.moves;this.remaining={...level.goals};if(level.reef)this.remaining.sand=this.sand.reduce((a,b)=>a+b,0);this.score=0;this.status='playing';
  }
  hint(){return legalMove(this.board,this.level.size)}
  swap(a,b){
@@ -50,10 +53,13 @@ export class MatchGame {
   const {size:w,types}=this.level,board=this.board.slice();exchange(board,a,b);
   let group=matches(board,w);
   if(!group.length)return {accepted:false,frames:[]};
-  this.moves--;const frames=[{board:board.slice(),cleared:[]}];let chain=0;
+  this.moves--;const snapshot=(cleared=[])=>({board:board.slice(),cleared,sand:this.sand.slice(),waves:this.waves.slice()});const frames=[snapshot()];let chain=0,bursts=0;
   while(group.length){
    chain++;
-   frames.push({board:board.slice(),cleared:group.slice()});
+   const clearing=new Set(group);
+   for(const i of clearing){if(!this.waves[i])continue;this.waves[i]=false;bursts++;const r=Math.floor(i/w),c=i%w;for(let y=Math.max(0,r-1);y<=Math.min(w-1,r+1);y++)for(let x=Math.max(0,c-1);x<=Math.min(w-1,c+1);x++)clearing.add(y*w+x);}
+   group=[...clearing];frames.push(snapshot(group.slice()));
+   for(const i of group)if(this.sand[i]>0){this.sand[i]--;this.remaining.sand--;}
    for(const i of group){const tile=board[i];if(Object.hasOwn(this.remaining,tile))this.remaining[tile]=Math.max(0,this.remaining[tile]-1);board[i]=null;}
    this.score+=group.length*10*chain;
    collapse(board,w,types,this.rng);group=matches(board,w);
@@ -63,7 +69,7 @@ export class MatchGame {
   if(Object.values(this.remaining).every(v=>v===0))this.status='won';
   else if(this.moves===0)this.status='lost';
   else if(!legalMove(board,w)){board.splice(0,board.length,...createBoard(w,types,this.rng));shuffled=true;}
-  this.board=board;frames.push({board:board.slice(),cleared:[]});
-  return {accepted:true,frames,chain,shuffled,status:this.status};
+  this.board=board;frames.push(snapshot());
+  return {accepted:true,frames,chain,bursts,shuffled,status:this.status};
  }
 }

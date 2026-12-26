@@ -20,6 +20,15 @@ test('adventure controller mounts, follows a map destination, harvests and stops
   assert.equal(nodes.get('nearby-label').textContent,'Kokosová palma');
   assert.equal(nodes.get('adventure-action').disabled,false);
   nodes.get('adventure-action').onclick();assert.equal(service.state.economy.inventory.coconut,1);assert.equal(nodes.get('inv-coconut').textContent,1);assert.ok(refreshes>0);assert.ok(service.state.economy.resort.clock>=2);
+  assert.equal(nodes.get('area-grove').disabled,true);
+  for(let id=1;id<=12;id++)service.dispatch({type:'complete-level',id});
+  for(const id of ['beach','hut','dock'])service.dispatch({type:'renovate',id,choice:0});
+  game.refresh();assert.equal(nodes.get('area-grove').disabled,false);nodes.get('area-grove').onclick();
+  assert.equal(service.state.economy.grove,true);assert.equal(nodes.get('area-title').textContent,'Mangový sad');
+  events.get('adventure-map:pointerdown')({clientX:200,clientY:185,isPrimary:true});
+  for(let i=0;i<50;i++){t+=50;const pending=[...frames];frames.clear();for(const [,fn] of pending)fn(t);}
+  assert.equal(nodes.get('nearby-label').textContent,'Mangovník');nodes.get('adventure-action').onclick();assert.equal(service.state.economy.inventory.mango,1);
+  nodes.get('area-bay').onclick();assert.equal(nodes.get('area-title').textContent,'Zátoka');
   game.close();assert.equal(frames.size,0);
  }finally{for(const [k,v] of Object.entries(original)){if(v===undefined)delete globalThis[k];else globalThis[k]=v;}}
 });

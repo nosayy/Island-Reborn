@@ -1,6 +1,6 @@
 // Original top-down canvas scene, independent of the Three.js overview.
 import {FARM_ITEMS} from '../core/resort.js';
-import {NODES,COOLDOWN} from '../core/economy.js';
+import {nodesFor,COOLDOWN} from '../core/economy.js';
 export function createScene(canvas){
  const ctx=canvas.getContext('2d');const W=800,H=530;let scaleX=1,scaleY=1;
  function resize(){const dpr=Math.min(devicePixelRatio||1,2),rect=canvas.getBoundingClientRect();const w=Math.max(1,Math.round(rect.width*dpr)),h=Math.max(1,Math.round(rect.height*dpr));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}scaleX=w/W;scaleY=h/H;}
@@ -17,21 +17,32 @@ export function createScene(canvas){
   line([[x-4,y-4],[x-5+stride,y+5]],'#30465c',5);line([[x+4,y-4],[x+5-stride,y+5]],'#30465c',5);
   rect(x-9,y-22,18,19,6,color);ellipse(x,y-27,9,10,'#c98e6b');ellipse(x,y-32,10,5,'#674c39');
  }
- function draw(progress,position,target,active,now,fraction=0){
+ function draw(progress,position,target,active,now,fraction=0,area='bay'){
   resize();ctx.setTransform(scaleX,0,0,scaleY,0,0);
   const sea=ctx.createLinearGradient(0,0,W,H);sea.addColorStop(0,'#1dbfc3');sea.addColorStop(1,'#167f9d');ctx.fillStyle=sea;ctx.fillRect(0,0,W,H);
   for(let i=0;i<12;i++){const x=(i*83+(progress.settings.reducedMotion?0:now/150))%W,y=(i*79)%H;line([[x,y],[x+16,y-3],[x+31,y]],'#d4fff344',3);}
   ellipse(400,266,377,249,'#73dfd0');ellipse(400,266,345,225,progress.renovations.beach===1?'#efba9c':'#f0d39a');ellipse(400,239,286,179,'#78b96a');ellipse(395,250,258,150,'#8dc77b');
+  if(area==='grove'){
+   ellipse(400,240,290,178,'#3f8856');ellipse(400,255,255,150,'#6db165');const r=progress.renovations;
+   line([[390,370],[450,280],[410,105]],r['grove-path']===1?'#bb8e56':'#d6c6a9',22);line([[200,185],[260,315],[450,280],[570,355]],'#d6c6a9',17);
+   for(const [x,y] of [[115,255],[700,250],[305,85],[510,85],[165,260],[660,200]])palm(x,y);
+   ellipse(520,115,55,26,'#64d6c3');line([[530,85],[525,100],[520,115]],'#dcfff8',13);
+   if(Object.hasOwn(r,'grove-lodge'))booth(330,170,r['grove-lodge']?'#ece7d9':'#b99051',true);
+  }else{
   line([[390,372],[405,287],[390,110]],'#e4cb92',21);line([[405,287],[520,390]],'#e4cb92',21);line([[215,365],[405,287],[635,350]],'#e4cb92',17);
   for(const [x,y] of [[115,255],[700,250],[305,85],[510,85],[165,260],[660,200]])palm(x,y);
   const r=progress.renovations;booth(485,190,Object.hasOwn(r,'hut')?(r.hut?'#5c9ddd':'#bda458'):'#9a826a',Object.hasOwn(r,'hut'));
   if(Object.hasOwn(r,'dock')){rect(691,289,90,35,3,r.dock?'#966b42':'#c3a16d');for(let i=0;i<8;i++)line([[695+i*11,289],[695+i*11,324]],'#624e38',2);}
   if(Object.hasOwn(r,'garden'))for(let i=0;i<9;i++)ellipse(295+i*23,205+Math.sin(i)*17,7,7,r.garden?'#b885d5':'#e86d89');
-  for(const n of NODES){
+  }
+  const r=progress.renovations;
+  for(const n of nodesFor(area)){
    const selected=active?.id===n.id;if(selected){ellipse(n.x,n.y,39,22,'#fff4b797');ellipse(n.x,n.y,32,17,'#85c879');}
    if(n.item==='coconut')palm(n.x,n.y);
+   else if(n.item==='mango'){line([[n.x,n.y],[n.x,n.y-34]],'#956a44',12);ellipse(n.x,n.y-36,36,26,'#469655');for(let j=0;j<5;j++)ellipse(n.x-22+j*11,n.y-30+Math.sin(j)*10,6,9,'#f3b34d');}
    else if(n.item==='lime')bush(n.x,n.y-7);
    else if(n.item==='wood'){for(let i=0;i<3;i++){rect(n.x-32+i*8,n.y-28+i*8,50,13,6,'#947048');ellipse(n.x+17+i*8,n.y-21+i*8,7,7,'#d7ad71');}}
+   else if(n.kind==='recipe')booth(n.x,n.y,r['grove-kitchen']===1?'#4b9ccd':'#e19a50',true);
    else if(n.kind==='craft')booth(n.x,n.y,'#45aaa0',true);
    else if(n.kind==='sell'){booth(n.x,n.y,Object.hasOwn(r,'cafe')?(r.cafe?'#e4a449':'#38b8ac'):'#e78f56',true);}
    else if(n.kind==='farm'){
@@ -43,16 +54,18 @@ export function createScene(canvas){
    if(n.kind==='harvest'&&now-(progress.economy.harvested[n.id]??-COOLDOWN)<COOLDOWN)ellipse(n.x,n.y-55,7,7,'#ffd77c');
    label(n,selected);
   }
+  if(area==='bay'){
   const resort=progress.economy.resort,clock=resort.clock+(progress.settings.reducedMotion?0:fraction);
   const pier={x:690,y:310},colors=['#f1ba6d','#f08c83','#85b9da','#a7d18a'];
   resort.queue.forEach((g,i)=>{
    const end={x:565+i*24,y:415-i*4},t=g.ready===g.arrived?1:Math.max(0,Math.min(1,(clock-g.arrived)/(g.ready-g.arrived)));
    const x=pier.x+(end.x-pier.x)*t,y=pier.y+(end.y-pier.y)*t;person(x,y,colors[g.id%colors.length],t<1?clock*8:0);
-   if(t>=1){ellipse(x,y-48,11,10,'#fff6d8');text(g.item==='juice'?'🍹':g.item==='lime'?'🍋':'🥥',x,y-44,13,'#153f3d');}
+   if(t>=1){ellipse(x,y-48,11,10,'#fff6d8');text(({juice:'🍹',lime:'🍋',coconut:'🥥',salad:'🥗',smoothie:'🥤'}[g.item]||'?'),x,y-44,13,'#153f3d');}
   });
   for(const g of resort.departures){const t=Math.max(0,Math.min(1,(clock-g.at)/6));person(565+(pier.x-565)*t,415+(pier.y-415)*t,colors[g.id%colors.length],clock*8);}
   if(resort.staff.includes('cook'))person(430,265,'#fff2c4');
   if(resort.staff.includes('vendor'))person(500,370,'#54c5b0');
+  }
   if(target){ctx.strokeStyle='#fff9cf';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(target.x,target.y,12,6,0,0,Math.PI*2);ctx.stroke();}
   const {x,y}=position;ellipse(x,y+9,15,7,'#154b44aa');line([[x-6,y-5],[x-7,y+7]],'#28495c',7);line([[x+6,y-5],[x+7,y+7]],'#28495c',7);rect(x-12,y-28,24,25,8,'#ffb651');line([[x-11,y-22],[x-17,y-8]],'#d7a47b',5);line([[x+11,y-22],[x+17,y-8]],'#d7a47b',5);ellipse(x,y-35,12,12,'#d8a57e');ellipse(x,y-40,13,7,'#523d31');rect(x-14,y-45,28,5,2,'#f3d996');
  }

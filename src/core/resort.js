@@ -1,7 +1,7 @@
 // Fixed-step resort simulation. It advances only while exploration is active.
 export const GUEST_INTERVAL=9, GUEST_WALK=4, GUEST_PATIENCE=70, QUEUE_LIMIT=4;
 export const FARM_GROW=22;
-export const FARM_ITEMS={'farm-coconut':'coconut','farm-lime':'lime'};
+export const FARM_ITEMS={'farm-coconut':'coconut','farm-lime':'lime','farm-mango':'mango'};
 export const STAFF=[
  {id:'cook',label:'Kuchár',served:8,coins:48,wood:4,interval:10},
  {id:'vendor',label:'Predavač',served:18,coins:112,wood:8,interval:12}
@@ -15,7 +15,7 @@ export function normalizeResort(raw){
  if(!raw||typeof raw!=='object')return freshResort();
  const r=freshResort();r.clock=uint(raw.clock,LIMIT);r.nextGuest=Math.max(r.clock,Math.min(r.clock+GUEST_INTERVAL,uint(raw.nextGuest,LIMIT)));r.serial=uint(raw.serial,LIMIT);r.missed=uint(raw.missed,LIMIT);
  const seen=new Set();
- r.queue=(Array.isArray(raw.queue)?raw.queue:[]).filter(g=>g&&Number.isSafeInteger(g.id)&&g.id>0&&g.id<=r.serial&&!seen.has(g.id)&&['juice','coconut','lime'].includes(g.item)&&Number.isSafeInteger(g.arrived)&&g.arrived>=0&&g.arrived<=r.clock&&Number.isSafeInteger(g.ready)&&g.ready>=g.arrived&&g.ready<=g.arrived+GUEST_WALK&&r.clock-g.ready<GUEST_PATIENCE&&seen.add(g.id)).slice(0,QUEUE_LIMIT).map(g=>({id:g.id,item:g.item,arrived:g.arrived,ready:g.ready}));
+ r.queue=(Array.isArray(raw.queue)?raw.queue:[]).filter(g=>g&&Number.isSafeInteger(g.id)&&g.id>0&&g.id<=r.serial&&!seen.has(g.id)&&['juice','coconut','lime','salad','smoothie'].includes(g.item)&&Number.isSafeInteger(g.arrived)&&g.arrived>=0&&g.arrived<=r.clock&&Number.isSafeInteger(g.ready)&&g.ready>=g.arrived&&g.ready<=g.arrived+GUEST_WALK&&r.clock-g.ready<GUEST_PATIENCE&&seen.add(g.id)).slice(0,QUEUE_LIMIT).map(g=>({id:g.id,item:g.item,arrived:g.arrived,ready:g.ready}));
  r.departures=(Array.isArray(raw.departures)?raw.departures:[]).filter(g=>g&&Number.isSafeInteger(g.id)&&g.id>0&&g.id<=r.serial&&Number.isSafeInteger(g.at)&&g.at>=0&&g.at<=r.clock&&r.clock-g.at<6).slice(-8).map(g=>({id:g.id,at:g.at}));
  for(const id of Object.keys(FARM_ITEMS)){const ready=raw.plots?.[id];if(Number.isSafeInteger(ready)&&ready>0&&ready<=r.clock+FARM_GROW)r.plots[id]=ready;}
  for(const worker of STAFF){if(!Array.isArray(raw.staff)||!raw.staff.includes(worker.id))break;r.staff.push(worker.id);r.nextWork[worker.id]=Math.max(r.clock,Math.min(r.clock+worker.interval,uint(raw.nextWork?.[worker.id],LIMIT)));}
@@ -26,8 +26,8 @@ export function saleInfo(e){
  const g=nextGuest(e);
  if(!g)return {ok:false,label:'Čakáme na turistov'};
  if(g.ready>e.resort.clock)return {ok:false,label:'Hosť prichádza…'};
- const price=(g.item==='juice'?8:4)+2*e.upgrade;
- const names={juice:'nápoj',coconut:'kokos',lime:'limetu'};
+ const price=({juice:8,coconut:4,lime:4,salad:13,smoothie:15}[g.item]??0)+2*e.upgrade;
+ const names={juice:'nápoj',coconut:'kokos',lime:'limetu',salad:'šalát',smoothie:'smoothie'};
  return {ok:e.inventory[g.item]>0&&e.coins<=LIMIT-price&&e.served<LIMIT,label:'Predať '+names[g.item]+' · +'+price+' mincí',item:g.item,price};
 }
 export function serveGuest(e){
@@ -36,7 +36,7 @@ export function serveGuest(e){
 }
 export function farmInfo(e,id,cap){
  const item=FARM_ITEMS[id];if(!item)return {ok:false,label:'Neznámy záhon'};
- const ready=e.resort.plots[id],name=item==='lime'?'limetu':'kokos';
+ const ready=e.resort.plots[id],name=item==='lime'?'limetu':item==='mango'?'mango':'kokos';
  if(ready===undefined)return {ok:e.inventory[item]>=1&&e.coins>=2,label:'Zasadiť '+name+' · 2 mince'};
  if(ready>e.resort.clock)return {ok:false,label:'Rastie · '+(ready-e.resort.clock)+' s'};
  return {ok:e.inventory[item]<=cap-4,label:'Zozbierať 4 ks'};
@@ -64,7 +64,7 @@ export function stepResort(e,cap){
  if(r.clock>=r.nextGuest){
   r.nextGuest=Math.min(LIMIT,r.clock+GUEST_INTERVAL);
   if(r.queue.length<QUEUE_LIMIT&&r.serial<LIMIT){
-   const id=++r.serial;const item=e.served>=6&&id%4===0?'coconut':e.served>=12&&id%5===0?'lime':'juice';
+   const id=++r.serial;const item=e.grove&&id%7===0?'smoothie':e.grove&&id%6===0?'salad':e.served>=6&&id%4===0?'coconut':e.served>=12&&id%5===0?'lime':'juice';
    r.queue.push({id,item,arrived:r.clock,ready:r.clock+GUEST_WALK});
   }
  }

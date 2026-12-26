@@ -32,14 +32,14 @@ test('upgrades consume resources atomically and respect max level',()=>{
  assert.equal(economyAction(e,cmd('upgrade')),null);
  e=economyAction(e,cmd('palm-west'));assert.equal(e.inventory.coconut,2);
 });
-test('all 12 alternative stars are attainable without match-three',()=>{
+test('all 18 alternative stars are attainable without match-three',()=>{
  let p=freshProgress(),time=10000;
- for(let i=0;i<78;i++){
+ for(let i=0;i<CONTRACT_GOALS.at(-1);i++){
   while(!p.economy.resort.queue.length||p.economy.resort.queue[0].ready>p.economy.resort.clock)p=applyCommand(p,{type:'resort-tick'});
   const item=p.economy.resort.queue[0].item;
   for(const id of item==='juice'?['palm-west','lime-north','workshop','market']:item==='lime'?['lime-north','market']:['palm-west','market']){const next=applyCommand(p,cmd(id,time));assert.notEqual(next,p);p=next;}time+=COOLDOWN;
  }
- assert.equal(contractStars(p.economy),CONTRACT_GOALS.length);assert.equal(balance(p),12);assert.ok(p.economy.coins>=312);
+ assert.equal(contractStars(p.economy),CONTRACT_GOALS.length);assert.equal(balance(p),18);assert.ok(p.economy.coins>=312);
 });
 test('migration keeps old puzzle and renovation state; corrupted economy values are capped',()=>{
  const old={schema:1,revision:2,completed:[1],renovations:{beach:0},settings:{reducedMotion:true}};

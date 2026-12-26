@@ -22,9 +22,9 @@ function updateHome(){
  const list=$('project-list');list.replaceChildren();
  PROJECTS.forEach((project,i)=>{
   const row=document.createElement('div');row.className='project';
-  const icon=document.createElement('span');icon.className='project-icon';icon.textContent=['🏖️','🏠','⚓','🌺','🍹'][i];
+  const icon=document.createElement('span');icon.className='project-icon';icon.textContent=['🏖️','🏠','⚓','🌺','🍹','🪨','🥭','⛱️'][i];
   const info=document.createElement('div');info.className='project-info';const title=document.createElement('h3');title.textContent=project.name;const desc=document.createElement('p');desc.textContent=project.description;info.append(title,desc);
-  const btn=button(i<done?'Hotovo':i>done?'Zamknuté':'✦ '+project.cost,()=>renovate(project),i===done?'primary':'secondary');btn.disabled=i!==done||balance(p)<project.cost;
+  const btn=button(i<done?'Hotovo':i>done?'Zamknuté':'✦ '+project.cost,()=>renovate(project),i===done?'primary':'secondary');btn.disabled=i!==done||balance(p)<project.cost||(project.area==='grove'&&!p.economy.grove);
   row.append(icon,info,btn);list.append(row);
  });
  if(!$('home').hidden)world?.update(p);
@@ -51,24 +51,24 @@ $('settings-btn').onclick=()=>{
 function start(id){
  const level=LEVELS.find(x=>x.id===id);if(!level||id>progress.state.completed.length+1)return;
  adventure?.close();$('adventure').hidden=true;closeModal();epoch++;busy=false;selected=null;hints=[];gesture=null;game=new MatchGame(level,attempt++);
- $('home').hidden=true;$('puzzle').hidden=false;$('level-title').textContent='Úroveň '+id;$('feedback').textContent='Spoj aspoň tri rovnaké predmety.';
+ $('home').hidden=true;$('puzzle').hidden=false;$('level-title').textContent='Úroveň '+id;$('feedback').textContent=level.reef?'Odstráň piesok kombináciami a aktivuj vlny.':'Spoj aspoň tri rovnaké predmety.';
  $('board').style.setProperty('--size',level.size);
  $('board').replaceChildren(...game.board.map((_,i)=>{const b=button('',()=>select(i),'tile');b.dataset.index=i;return b;}));updateStats();paint(game.board);
 }
 function updateStats(){
  $('moves').textContent=game.moves;$('score').textContent=game.score;
- $('goals').replaceChildren(...Object.entries(game.remaining).map(([id,count])=>{const el=document.createElement('div');el.className='goal';el.setAttribute('aria-label',TILES[id].name+': '+count);el.append(TILES[id].icon);const b=document.createElement('b');b.textContent=count||'✓';el.append(b);return el;}));
+ $('goals').replaceChildren(...Object.entries(game.remaining).map(([id,count])=>{const el=document.createElement('div');el.className='goal';const goal=id==='sand'?{name:'Pieskové vrstvy',icon:'🏖️'}:TILES[id];el.setAttribute('aria-label',goal.name+': '+count);el.append(goal.icon);const b=document.createElement('b');b.textContent=count||'✓';el.append(b);return el;}));
 }
-function paint(board,cleared=[]){
- [...$('board').children].forEach((el,i)=>{const t=TILES[board[i]];el.textContent=t.icon;el.dataset.color=t.color;el.setAttribute('aria-label',t.name+', pole '+(i+1));el.classList.toggle('selected',selected===i);el.classList.toggle('hint',hints.includes(i));el.classList.toggle('cleared',cleared.includes(i));el.setAttribute('aria-pressed',String(selected===i));});
+function paint(board,cleared=[],sand=game.sand,waves=game.waves){
+ [...$('board').children].forEach((el,i)=>{const t=TILES[board[i]];el.textContent=t.icon;el.dataset.color=t.color;el.dataset.sand=sand[i]||0;el.dataset.wave=waves[i]?'1':'0';el.setAttribute('aria-label',t.name+', pole '+(i+1)+(sand[i]?', piesok '+sand[i]:'')+(waves[i]?', vlna':''));el.classList.toggle('selected',selected===i);el.classList.toggle('hint',hints.includes(i));el.classList.toggle('cleared',cleared.includes(i));el.setAttribute('aria-pressed',String(selected===i));});
 }
 async function move(a,b){
  if(busy||game.status!=='playing')return;selected=null;hints=[];const id=epoch,result=game.swap(a,b);
  if(!result.accepted){$('feedback').textContent='Tento ťah nevytvoril trojicu.';paint(game.board);return;}
  busy=true;updateStats();
- for(const frame of result.frames){if(id!==epoch)return;paint(frame.board,frame.cleared);if(!progress.state.settings.reducedMotion&&!matchMedia('(prefers-reduced-motion: reduce)').matches)await new Promise(r=>setTimeout(r,frame.cleared.length?130:85));}
+ for(const frame of result.frames){if(id!==epoch)return;paint(frame.board,frame.cleared,frame.sand,frame.waves);if(!progress.state.settings.reducedMotion&&!matchMedia('(prefers-reduced-motion: reduce)').matches)await new Promise(r=>setTimeout(r,frame.cleared.length?130:85));}
  if(id!==epoch)return;busy=false;
- $('feedback').textContent=result.shuffled?'Polia premiešané – pokračuj!':result.chain>1?'Kombinácia ×'+result.chain+'!':'Výborne!';
+ $('feedback').textContent=result.shuffled?'Polia premiešané – pokračuj!':result.bursts?'Tropická vlna ×'+result.bursts+'!':result.chain>1?'Kombinácia ×'+result.chain+'!':'Výborne!';
  if(game.status==='won'){
   const gained=progress.dispatch({type:'complete-level',id:game.level.id});updateHome();
   openModal('Úroveň splnená!',gained?'Získavaš jednu hviezdu na obnovu ostrova.':'Túto úroveň si už odmenou dokončil.',[button('Na ostrov',home,'primary'),...(game.level.id<LEVELS.length?[button('Ďalšia úroveň',()=>start(game.level.id+1))]:[])]);

@@ -11,13 +11,14 @@
 <section id="home" class="screen home">
  <div class="hero"><div id="world" aria-label="Tropický ostrov"></div><div class="hero-copy"><p class="eyebrow">ZÁLIV NOVÝCH ZAČIATKOV</p><h1>Ostrov čaká<br>na svoj príbeh.</h1><p>Premeň opustenú zátoku na svoj vlastný tropický raj.</p></div><span id="render-status" class="scene-status">Načítavam ostrov…</span></div>
  <div class="home-actions"><button class="primary" id="adventure-btn">Preskúmať ostrov</button><button class="secondary" id="continue-btn">Match-3</button><button class="secondary" id="levels-btn">Výber úrovne</button></div>
- <section class="projects"><div class="section-head"><div><p class="eyebrow">KAPITOLA 1</p><h2>Obnova zátoky</h2></div><span id="project-count"></span></div><div class="progress-track"><div id="project-progress"></div></div><div id="project-list"></div></section>
+ <section class="projects"><div class="section-head"><div><p class="eyebrow">OSTROV</p><h2>Renovácie</h2></div><span id="project-count"></span></div><div class="progress-track"><div id="project-progress"></div></div><div id="project-list"></div></section>
 </section>
 <section id="adventure" class="screen adventure" hidden>
- <div class="section-head"><button class="secondary small" id="adventure-back">← Ostrov</button><h2>Zátoka</h2><span class="coin-badge">● <b id="coins">0</b></span></div>
+ <div class="section-head"><button class="secondary small" id="adventure-back">← Ostrov</button><h2 id="area-title">Zátoka</h2><span class="coin-badge">● <b id="coins">0</b></span></div>
  <div class="adventure-stats"><span>Hostia <b id="served">0</b></span><span>Vylepšenie <b id="upgrade-level">0/2</b></span><span>Kapacita <b id="capacity">20</b></span></div>
+ <div class="area-nav"><button class="secondary small" id="area-bay">Zátoka</button><button class="secondary small" id="area-grove">Mangový sad</button></div><p id="area-status" class="area-status"></p>
  <canvas id="adventure-map" aria-label="Mapa zátoky; pohyb dotykom, šípkami alebo WASD"></canvas>
- <div class="adventure-inventory" aria-label="Inventár"><div>🥥 <b id="inv-coconut">0</b><small>Kokos</small></div><div>🍋 <b id="inv-lime">0</b><small>Limeta</small></div><div>🪵 <b id="inv-wood">0</b><small>Drevo</small></div><div>🍹 <b id="inv-juice">0</b><small>Nápoj</small></div></div>
+ <div class="adventure-inventory" aria-label="Inventár"><div>🥥 <b id="inv-coconut">0</b><small>Kokos</small></div><div>🍋 <b id="inv-lime">0</b><small>Limeta</small></div><div>🪵 <b id="inv-wood">0</b><small>Drevo</small></div><div>🍹 <b id="inv-juice">0</b><small>Nápoj</small></div><div>🥭 <b id="inv-mango">0</b><small>Mango</small></div><div>🥗 <b id="inv-salad">0</b><small>Šalát</small></div><div>🥤 <b id="inv-smoothie">0</b><small>Smoothie</small></div></div>
  <div class="guest-panel"><div><strong id="guest-order">Čakáme na turistov</strong><small>Rad <b id="guest-queue">0/4</b></small></div><div><small>Zamestnanci</small><strong id="staff-count">0/2</strong></div></div>
  <div class="adventure-controls"><div class="dpad" aria-label="Pohyb"><button data-direction="ArrowUp" aria-label="Hore">↑</button><button data-direction="ArrowLeft" aria-label="Vľavo">←</button><button data-direction="ArrowDown" aria-label="Dole">↓</button><button data-direction="ArrowRight" aria-label="Vpravo">→</button></div><div class="interaction"><p id="nearby-label"></p><button class="primary" id="adventure-action">Priblíž sa k stanovisku</button></div></div>
  <p id="adventure-feedback" role="status">Zbieraj kokos a limetu, priprav nápoj a obslúž hosťa.</p>
@@ -31,6 +32,6 @@
  <button class="secondary" id="retry-btn">Reštartovať úroveň</button>
 </section>
 <dialog id="modal"><div id="modal-body"></div><button class="secondary" id="modal-close">Zavrieť</button></dialog>
-<footer><span>Island Reborn • 0.0.3.0</span><span id="save-status" role="status"></span></footer>
+<footer><span>Island Reborn • 0.0.4.0</span><span id="save-status" role="status"></span></footer>
 </main><script type="module" src="src/main.js"></script>
 </body></html>
