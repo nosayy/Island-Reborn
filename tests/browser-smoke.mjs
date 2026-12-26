@@ -28,7 +28,10 @@ try{
  await page.locator('#panel-close').click();assert.equal(await page.locator('#game-panel').evaluate(e=>e.open),false);
  await page.locator('#resort-open').click();assert.equal(await page.locator('#game-panel-title').textContent(),'Rezort');await page.locator('#panel-close').click();
  await page.locator('#pause-open').click();assert.equal(await page.locator('#game-panel-title').textContent(),'Pauza');await page.locator('#resume-btn').click();
- await page.setViewportSize({width:932,height:430});await page.waitForTimeout(300);await assertFullscreen();await screenshot('landscape');await page.setViewportSize({width:430,height:932});await page.waitForTimeout(300);
+ await page.setViewportSize({width:932,height:430});await page.locator('#rotate-notice').waitFor({state:'visible'});
+ const clock=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('island-reborn:progress:v1')||'null')?.economy?.resort?.clock||0);
+ const frozen=await clock();await page.waitForTimeout(1400);assert.equal(await clock(),frozen);
+ await page.setViewportSize({width:430,height:932});await page.locator('#rotate-notice').waitFor({state:'hidden'});await assertFullscreen();await page.waitForTimeout(300);
 
  // Touch-like pointer holds on the analog control must move the actual player.
  const joy=await page.locator('#joystick').boundingBox();assert.ok(joy);
@@ -71,5 +74,5 @@ try{
  await page.waitForFunction(()=>document.querySelector('#adventure-render-status').textContent.includes('nedostupné'),undefined,{timeout:10000});
  assert.equal(await page.locator('.adventure-webgl').count(),0);
  assert.deepEqual(errors.filter(e=>!/WEBGL_lose_context|context lost|favicon|Failed to load resource/.test(e)),[]);
- console.log('PASS real Chromium: fullscreen portrait and landscape, menus, all 4 scenes, perspective joystick/orbit, map touch harvest, on-site renovation, mode switch, context-loss fallback');
+ console.log('PASS real Chromium: fullscreen portrait, landscape pause, menus, all 4 scenes, perspective joystick/orbit, map touch harvest, on-site renovation, mode switch, context-loss fallback');
 }finally{await browser.close();}

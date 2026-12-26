@@ -1,4 +1,4 @@
-import {STAY_TIME,CLEAN_TIME} from '../core/hotel.js?v=0.0.12.0';
+import {STAY_TIME,CLEAN_TIME} from '../core/hotel.js?v=0.0.13.0';
 export const ACTOR_LIMIT=16;
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 export const ACTION_DURATION=1.1;

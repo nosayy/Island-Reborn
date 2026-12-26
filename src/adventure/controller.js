@@ -1,23 +1,24 @@
-import {joystickVector} from './third-person.js?v=0.0.12.0';
-import {obstacles,walkStep,planPath,safeSpawn} from './navigation.js?v=0.0.12.0';
-import {actionFor} from './actors.js?v=0.0.12.0';
-import {inventoryGain} from './work-effects.js?v=0.0.12.0';
-import {nextSite,atSite} from '../core/renovation-sites.js?v=0.0.12.0';
-import {balance} from '../core/progress.js?v=0.0.12.0';
-import {nextCargo,cargoSummary,CARGO} from '../core/harbor.js?v=0.0.12.0';
-import {START,nodesFor,isLand,nearby,actionInfo,contractStars,nextContract,capacity,RESOURCES} from '../core/economy.js?v=0.0.12.0';
-import {groveAccess,hotelAccess,harborAccess} from '../core/progress.js?v=0.0.12.0';
-import {roomStats,HOTEL_PRODUCTS} from '../core/hotel.js?v=0.0.12.0';
-import {nextGuest} from '../core/resort.js?v=0.0.12.0';
-import {createRenderMode} from './render-mode.js?v=0.0.12.0';
+import {joystickVector} from './third-person.js?v=0.0.13.0';
+import {obstacles,walkStep,planPath,safeSpawn} from './navigation.js?v=0.0.13.0';
+import {actionFor} from './actors.js?v=0.0.13.0';
+import {inventoryGain} from './work-effects.js?v=0.0.13.0';
+import {nextSite,atSite} from '../core/renovation-sites.js?v=0.0.13.0';
+import {balance} from '../core/progress.js?v=0.0.13.0';
+import {nextCargo,cargoSummary,CARGO} from '../core/harbor.js?v=0.0.13.0';
+import {START,nodesFor,isLand,nearby,actionInfo,contractStars,nextContract,capacity,RESOURCES} from '../core/economy.js?v=0.0.13.0';
+import {groveAccess,hotelAccess,harborAccess} from '../core/progress.js?v=0.0.13.0';
+import {roomStats,HOTEL_PRODUCTS} from '../core/hotel.js?v=0.0.13.0';
+import {nextGuest} from '../core/resort.js?v=0.0.13.0';
+import {createRenderMode} from './render-mode.js?v=0.0.13.0';
 export function createAdventure({progress,onChange,onRenovate=()=>{},onTravel=()=>{}}){
  const $=id=>document.getElementById(id),canvas=$('adventure-map'),scene=createRenderMode(canvas,$('adventure-render-status'));
  let area='bay',position={...START},target=null,active=false,frame=0,last=0,keys=new Set(),pointerKeys=new Map(),lastUI=0,simTime=0,fpsFrames=0,fpsStart=0,lastAction=null,path=[],drag=null,joy={x:0,y:0},joystickId=null;
- const joystick=$('joystick');
+ const joystick=$('joystick'),orientation=globalThis.matchMedia?.('(orientation: landscape)');
+ const sideways=()=>orientation?.matches===true;
  const directions={ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1],ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0]};
  function paintJoy(){joystick.style?.setProperty('--jx',joy.x*25+'px');joystick.style?.setProperty('--jy',joy.y*25+'px');}
  function clearInput(){keys.clear();pointerKeys.clear();target=null;path=[];drag=null;joystickId=null;joy={x:0,y:0};paintJoy();}
- function canInput(){return active&&!document.hidden&&!document.querySelector('dialog[open]');}
+ function canInput(){return active&&!sideways()&&!document.hidden&&!document.querySelector('dialog[open]');}
  function blocks(){return obstacles(area,progress.state);}
  function pickDestination(e){const p=scene.point(e,area);const n=nodesFor(area).filter(n=>Math.hypot(n.x-p.x,n.y-p.y)<46).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];const dest=n?{x:n.x,y:n.y}:p;if(!isLand(dest.x,dest.y))return;path=planPath(position,dest,blocks(),!!n);target=path.at(-1)||null;}
  function manual(dx,dy,distance){const len=Math.hypot(dx,dy);if(!len)return;const d=scene.direction(dx/len,dy/len);target=null;path=[];position=walkStep(position,{x:position.x+d.x*100,y:position.y+d.y*100},distance,blocks());}
@@ -47,7 +48,7 @@ export function createAdventure({progress,onChange,onRenovate=()=>{},onTravel=()
 
  }
  function act(){
-  if(!active||document.hidden||document.querySelector('dialog[open]'))return;const node=nearby(position,area),before=contractStars(progress.state.economy);
+  if(!canInput())return;const node=nearby(position,area),before=contractStars(progress.state.economy);
   if(!node)return;const now=Date.now(),inventory={...progress.state.economy.inventory};
   if(progress.dispatch({type:'economy-action',nodeId:node.id,area,position:{...position},now})){
    lastAction={...actionFor(node.kind,area,now),node:{x:node.x,y:node.y},gain:inventoryGain(inventory,progress.state.economy.inventory)};
@@ -57,7 +58,7 @@ export function createAdventure({progress,onChange,onRenovate=()=>{},onTravel=()
   }
  }
  function tick(t){
-  if(!active)return;const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;
+  if(!active)return;if(sideways()){clearInput();last=t;fpsStart=0;fpsFrames=0;frame=requestAnimationFrame(tick);return;}const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;
   if(!fpsStart)fpsStart=t;fpsFrames++;if(t-fpsStart>=1000){$('adventure-fps').textContent=Math.round(fpsFrames*1000/(t-fpsStart))+' FPS';fpsStart=t;fpsFrames=0;}
   const paused=document.hidden||!!document.querySelector('dialog[open]');if(paused)clearInput();
   if(!paused){simTime+=dt;while(simTime>=1){simTime-=1;const before=contractStars(progress.state.economy),saved=progress.saved;progress.dispatch({type:'resort-tick'});const gained=contractStars(progress.state.economy)-before;if(gained){$('adventure-feedback').textContent='Zamestnanec dokončil zmluvu! +'+gained+' ✦';}if(gained||saved!==progress.saved)onChange();}}
@@ -76,13 +77,13 @@ export function createAdventure({progress,onChange,onRenovate=()=>{},onTravel=()
  for(const type of ['pointerup','pointercancel','lostpointercapture'])joystick.addEventListener(type,e=>{if(e.pointerId===joystickId){joystickId=null;joy={x:0,y:0};paintJoy();}});
  document.addEventListener('keydown',e=>{if(!canInput())return;const key=e.key.length===1?e.key.toLowerCase():e.key;if(directions[key]){e.preventDefault();keys.add(key)}else if((key==='q'||key==='r')&&scene.isPerspective()){e.preventDefault();scene.orbit(key==='q'?-12:12,0);}else if(key==='e'&&!e.repeat){e.preventDefault();act();}});
  document.addEventListener('keyup',e=>keys.delete(e.key.length===1?e.key.toLowerCase():e.key));
- window.addEventListener('blur',clearInput);document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInput()});
+ orientation?.addEventListener?.('change',clearInput);window.addEventListener('blur',clearInput);document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInput()});
  for(const b of document.querySelectorAll('[data-direction]')){
   b.addEventListener('pointerdown',e=>{if(!canInput())return;e.preventDefault();b.setPointerCapture(e.pointerId);pointerKeys.set(e.pointerId,b.dataset.direction);const d=directions[b.dataset.direction];manual(d[0],d[1],9);refresh(Date.now());});
   for(const event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,e=>pointerKeys.delete(e.pointerId));
   b.addEventListener('click',e=>{if(e.detail!==0||!canInput())return;const d=directions[b.dataset.direction];manual(d[0],d[1],35);refresh(Date.now());});
  }
- function travel(next){if(!active||area===next||document.hidden)return;onTravel();if(document.querySelector('dialog[open]'))return;if(next==='grove'&&!progress.state.economy.grove){if(!progress.dispatch({type:'unlock-grove'}))return;onChange();}if(next==='lagoon'&&!progress.state.economy.hotel.open){if(!progress.dispatch({type:'unlock-hotel'}))return;onChange();}if(next==='harbor'&&!progress.state.economy.harbor.open){if(!progress.dispatch({type:'unlock-harbor'}))return;onChange();}clearInput();lastAction=null;area=next;position=safeSpawn(START,blocks());$('adventure-feedback').textContent=next==='harbor'?'Vitaj v rybárskom prístave!':next==='lagoon'?'Vitaj v hoteli Lagúna!':next==='grove'?'Vitaj v mangovom sade!':'Vitaj späť v zátoke!';refresh(Date.now());}
+ function travel(next){if(!active||sideways()||area===next||document.hidden)return;onTravel();if(document.querySelector('dialog[open]'))return;if(next==='grove'&&!progress.state.economy.grove){if(!progress.dispatch({type:'unlock-grove'}))return;onChange();}if(next==='lagoon'&&!progress.state.economy.hotel.open){if(!progress.dispatch({type:'unlock-hotel'}))return;onChange();}if(next==='harbor'&&!progress.state.economy.harbor.open){if(!progress.dispatch({type:'unlock-harbor'}))return;onChange();}clearInput();lastAction=null;area=next;position=safeSpawn(START,blocks());$('adventure-feedback').textContent=next==='harbor'?'Vitaj v rybárskom prístave!':next==='lagoon'?'Vitaj v hoteli Lagúna!':next==='grove'?'Vitaj v mangovom sade!':'Vitaj späť v zátoke!';refresh(Date.now());}
  $('area-bay').onclick=()=>travel('bay');$('area-grove').onclick=()=>travel('grove');$('area-lagoon').onclick=()=>travel('lagoon');$('area-harbor').onclick=()=>travel('harbor');
  $('adventure-action').onclick=act;
  $('renovation-action').onclick=()=>{

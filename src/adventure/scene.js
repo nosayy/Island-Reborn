@@ -1,8 +1,8 @@
-import {mapFrame,screenToMap} from './projection.js?v=0.0.12.0';
-import {nextSite} from '../core/renovation-sites.js?v=0.0.12.0';
+import {mapFrame,screenToMap} from './projection.js?v=0.0.13.0';
+import {nextSite} from '../core/renovation-sites.js?v=0.0.13.0';
 // Original top-down canvas scene, independent of the Three.js overview.
-import {FARM_ITEMS} from '../core/resort.js?v=0.0.12.0';
-import {nodesFor,COOLDOWN} from '../core/economy.js?v=0.0.12.0';
+import {FARM_ITEMS} from '../core/resort.js?v=0.0.13.0';
+import {nodesFor,COOLDOWN} from '../core/economy.js?v=0.0.13.0';
 export function createScene(canvas){
  const ctx=canvas.getContext('2d');const W=800,H=530;let frame={scale:1,x:0,y:0};
  function resize(){const dpr=Math.min(devicePixelRatio||1,2),rect=canvas.getBoundingClientRect();const w=Math.max(1,Math.round(rect.width*dpr)),h=Math.max(1,Math.round(rect.height*dpr));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}frame=mapFrame(w,h);}

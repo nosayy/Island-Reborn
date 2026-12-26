@@ -1,10 +1,10 @@
-import {PROJECTS} from './core/projects.js?v=0.0.12.0';
-import {LocalRepository,ProgressService,balance} from './core/progress.js?v=0.0.12.0';
-import {CHARACTERS,QUESTS,DELIVERIES,currentQuest,questInfo,deliveryInfo} from './core/story.js?v=0.0.12.0';
-import {RESOURCES} from './core/economy.js?v=0.0.12.0';
-import {createAdventure} from './adventure/controller.js?v=0.0.12.0';
-import {registerOffline} from './core/offline.js?v=0.0.12.0';
-import {createIsland} from './world/island.js?v=0.0.12.0';
+import {PROJECTS} from './core/projects.js?v=0.0.13.0';
+import {LocalRepository,ProgressService,balance} from './core/progress.js?v=0.0.13.0';
+import {CHARACTERS,QUESTS,DELIVERIES,currentQuest,questInfo,deliveryInfo} from './core/story.js?v=0.0.13.0';
+import {RESOURCES} from './core/economy.js?v=0.0.13.0';
+import {createAdventure} from './adventure/controller.js?v=0.0.13.0';
+import {registerOffline} from './core/offline.js?v=0.0.13.0';
+import {createIsland} from './world/island.js?v=0.0.13.0';
 const $=id=>document.getElementById(id);
 let storage;try{storage=localStorage}catch{storage={getItem(){throw Error()},setItem(){throw Error()}}}
 const progress=new ProgressService(new LocalRepository(storage));
@@ -71,8 +71,9 @@ $('settings-btn').onclick=settings;$('game-settings').onclick=settings;
 const full=$('fullscreen-toggle');full.hidden=!document.fullscreenEnabled||!document.documentElement.requestFullscreen;
 function syncFullscreen(){full.textContent=document.fullscreenElement?'Ukončiť celú obrazovku':'Celá obrazovka';}
 document.addEventListener('fullscreenchange',syncFullscreen);
-full.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();syncFullscreen();closePanel();}catch{full.textContent='Celá obrazovka nie je dostupná';}};
+full.onclick=async()=>{try{if(document.fullscreenElement){await document.exitFullscreen();globalThis.screen?.orientation?.unlock?.();}else{await document.documentElement.requestFullscreen();try{await globalThis.screen?.orientation?.lock?.('portrait');}catch{}}syncFullscreen();closePanel();}catch{full.textContent='Celá obrazovka nie je dostupná';}};
 
+const orientation=globalThis.matchMedia?.('(orientation: landscape)');orientation?.addEventListener?.('change',()=>{if(orientation.matches){closePanel();closeModal();if(projectsPanel.open)projectsPanel.close();}});
 let menuGeneration=0;async function mountMenuWorld(){const generation=++menuGeneration;const w=await createIsland($('world'),$('render-status'));if(generation!==menuGeneration||$('home').hidden){w.dispose();return;}world=w;world.update(progress.state);}
 adventure=createAdventure({progress,onChange:updateHome,onRenovate:renovate,onTravel:closePanel});updateHome();void mountMenuWorld();
 

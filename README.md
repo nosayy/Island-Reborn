@@ -1,6 +1,6 @@
 # Island Reborn
 
-Original mobile-first tropical island restoration game. Version 0.0.12.0 replaces the scrolling page with an edge-to-edge 3D mobile game interface, not a finished release.
+Original mobile-first tropical island restoration game. Version 0.0.13.0 uses an edge-to-edge portrait-only 3D mobile game interface, not a finished release.
 
 ## Run
 No bundler or paid service required. Serve this folder via Acode, GitHub Pages or `python3 -m http.server 8080`. Open the URL in a browser. `npm test` runs the built-in Node tests (Node 20+).
@@ -63,8 +63,12 @@ More resort areas, production chains, original art assets, island navigation, st
 
 ### 0.0.12.0 – celoobrazovková hra
 
-- The 3D world fills the viewport in portrait and landscape, with no document scrolling while playing. Controls overlay the world: location, currency, compact renovation task, joystick, action, map, bag, journal and resort management.
+- The 3D world fills the viewport in portrait, with no document scrolling while playing. Controls overlay the world: location, currency, compact renovation task, joystick, action, map, bag, journal and resort management.
 - Travel, inventory, resort statistics, pause/settings and journal are explicit dialogs; simulation and movement are paused while they are open. Main menu has a 3D background and only game actions; project list is opened on demand.
 - The game uses a single WebGL scene at a time; the menu preview is disposed when gameplay begins. An optional browser fullscreen control appears in pause where supported.
-- Map camera and fallback use fitted aspect ratio instead of stretching; perspective overlays use viewport-proportional positions and fixed readable marker sizes. Browser smoke covers portrait/landscape fit, panels, all four areas, resource collection, renovation, 2D and context loss.
+- Map camera and fallback use fitted aspect ratio instead of stretching; perspective overlays use viewport-proportional positions and fixed readable marker sizes. Browser smoke covers portrait fit and landscape pause, panels, all four areas, resource collection, renovation, 2D and context loss.
 - The four areas are still distinct 3D maps, with travel via the location menu, not a single seamless world. Browser chrome may remain if the browser does not support Fullscreen API.
+
+### 0.0.13.0 – iba na výšku
+
+- In landscape an orientation notice replaces the playable scene, pauses input and simulation and skips rendering. Returning to portrait resumes the same game state. Supported browsers may lock orientation when the user enters fullscreen. No separate landscape HUD is maintained.

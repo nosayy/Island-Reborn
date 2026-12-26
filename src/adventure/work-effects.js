@@ -1,4 +1,4 @@
-import {RESOURCES} from '../core/economy.js?v=0.0.12.0';
+import {RESOURCES} from '../core/economy.js?v=0.0.13.0';
 export const ITEM_ART={
  coconut:{shape:'sphere',color:'#b17c42'},lime:{shape:'sphere',color:'#9bce3d'},wood:{shape:'trunk',color:'#a57543'},
  juice:{shape:'trunk',color:'#f9a94c'},mango:{shape:'sphere',color:'#f0bd4b'},salad:{shape:'sphere',color:'#65ab5a'},
