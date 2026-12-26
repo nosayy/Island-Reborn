@@ -22,7 +22,18 @@ export function createScene(canvas){
   const sea=ctx.createLinearGradient(0,0,W,H);sea.addColorStop(0,'#1dbfc3');sea.addColorStop(1,'#167f9d');ctx.fillStyle=sea;ctx.fillRect(0,0,W,H);
   for(let i=0;i<12;i++){const x=(i*83+(progress.settings.reducedMotion?0:now/150))%W,y=(i*79)%H;line([[x,y],[x+16,y-3],[x+31,y]],'#d4fff344',3);}
   ellipse(400,266,377,249,'#73dfd0');ellipse(400,266,345,225,progress.renovations.beach===1?'#efba9c':'#f0d39a');ellipse(400,239,286,179,'#78b96a');ellipse(395,250,258,150,'#8dc77b');
-  if(area==='grove'){
+  if(area==='lagoon'){
+   ellipse(400,248,283,175,'#a2c385');ellipse(400,252,239,142,'#e8d2a0');
+   line([[390,370],[405,220],[570,340]],'#d7b87f',20);line([[230,340],[405,220]],'#d7b87f',18);
+   for(const [x,y] of [[115,255],[700,250],[305,85],[510,85],[165,260],[660,200]])palm(x,y);
+   ellipse(400,388,75,27,'#46b7c8');ellipse(400,386,64,20,'#76d7d4');
+   const h=progress.economy.hotel,clock=progress.economy.resort.clock;
+   h.rooms.forEach((room,i)=>{
+    const x=275+i*88,y=143;const ready=room.state==='occupied'&&room.until<=clock;const color=room.state==='clean'?'#86c77b':room.state==='dirty'?'#e09565':room.state==='cleaning'?'#6da9d1':'#c6a1cb';
+    booth(x,y,color,true);text('Izba '+room.id,x,y+25,15,'#17464b');text(ready?'Odchod':room.state==='clean'?'Voľná':room.state==='dirty'?'Upratať':room.state==='cleaning'?'Čistenie':Math.max(0,room.until-clock)+' s',x,y+43,13,'#17464b');
+   });
+   for(let i=0;i<h.queue.length;i++)person(465+i*26,250+i*5,['#f0a36f','#8ab7d4','#a8cc7b'][i]);
+  }else if(area==='grove'){
    ellipse(400,240,290,178,'#3f8856');ellipse(400,255,255,150,'#6db165');const r=progress.renovations;
    line([[390,370],[450,280],[410,105]],r['grove-path']===1?'#bb8e56':'#d6c6a9',22);line([[200,185],[260,315],[450,280],[570,355]],'#d6c6a9',17);
    for(const [x,y] of [[115,255],[700,250],[305,85],[510,85],[165,260],[660,200]])palm(x,y);
@@ -49,6 +60,9 @@ export function createScene(canvas){
     rect(n.x-32,n.y-24,64,43,9,'#a16c43');for(let j=0;j<3;j++)line([[n.x-25,n.y-15+j*12],[n.x+25,n.y-15+j*12]],'#674936',3);
     const ready=progress.economy.resort.plots[n.id];if(ready!==undefined){const mature=ready<=progress.economy.resort.clock;for(let j=0;j<6;j++){const x=n.x-22+(j%3)*22,y=n.y-10+Math.floor(j/3)*17;ellipse(x,y,mature?9:5,mature?7:4,'#529e4e');if(mature)ellipse(x+3,y-3,4,4,FARM_ITEMS[n.id]==='lime'?'#d7e854':'#b77a48');}}
    }
+   else if(n.kind==='reception'){booth(n.x,n.y,'#6fb9bc',true);person(n.x-32,n.y-2,'#92a8d7');}
+   else if(n.kind==='housekeeping'){booth(n.x,n.y,'#a2bb91',true);}
+   else if(n.kind==='hotel-upgrade'){booth(n.x,n.y,'#b7a08a',true);}
    else if(n.kind==='staff'){booth(n.x,n.y,'#9b789d',true);}
    else {booth(n.x,n.y,'#7197ae',true);}
    if(n.kind==='harvest'&&now-(progress.economy.harvested[n.id]??-COOLDOWN)<COOLDOWN)ellipse(n.x,n.y-55,7,7,'#ffd77c');

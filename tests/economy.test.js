@@ -51,6 +51,6 @@ test('economy progress survives storage reload and shared star budget',()=>{
  const m=new Map(),storage={getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)};
  const service=new ProgressService(new LocalRepository(storage));
  for(const id of ['palm-west','lime-north','workshop','market'])assert.ok(service.dispatch(cmd(id)));
- service.dispatch({type:'complete-level',id:1});
+ service.dispatch({type:'renovate',id:'beach',choice:0});service.dispatch({type:'claim-quest',id:'arrival'});service.dispatch({type:'claim-quest',id:'first-customer'});
  assert.equal(balance(service.state),2);assert.deepEqual(new ProgressService(new LocalRepository(storage)).state,service.state);
 });
